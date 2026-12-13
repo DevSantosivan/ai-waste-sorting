@@ -20,6 +20,7 @@ import {
 import { ClassificationResult } from '../../models/classification-result';
 
 type ScannerTab = 'camera' | 'upload' | 'sample';
+type LiveStatus = 'idle' | 'checking' | 'detected' | 'uncertain' | 'error';
 
 @Component({
   selector: 'app-waste-scanner',
@@ -43,6 +44,8 @@ export class WasteScanner {
   readonly cameraActive = signal(false);
   readonly cameraStarting = signal(false);
   readonly cameraError = signal<string | null>(null);
+  readonly facingMode = signal<'environment' | 'user'>('environment');
+  readonly liveStatus = signal<LiveStatus>('idle');
   readonly dropZoneActive = signal(false);
 
   /** Preview URL of the currently selected image (data URL, blob URL or asset path). */
@@ -52,6 +55,13 @@ export class WasteScanner {
   readonly preparingSample = signal(false);
 
   private mediaStream: MediaStream | null = null;
+  private liveTimer: ReturnType<typeof setTimeout> | null = null;
+  private liveScanInFlight = false;
+  private cameraGeneration = 0;
+  private candidateCategory = '';
+  private candidateFrames = 0;
+  private publishedCategory = '';
+  private lastPublishedAt = 0;
   private selectedFile: File | null = null;
   private blobPreviewUrl: string | null = null;
 
@@ -67,9 +77,10 @@ export class WasteScanner {
       if (this.cameraActive() && video && this.mediaStream) {
         if (video.srcObject !== this.mediaStream) {
           video.srcObject = this.mediaStream;
-          video.play().catch(() => {
-            /* autoplay failures are non-fatal — user can press capture later */
-          });
+          video.play().then(
+            () => this.scheduleLiveDetection(150),
+            () => this.cameraError.set('Could not start the live camera preview.'),
+          );
         }
       }
     });
@@ -101,6 +112,7 @@ export class WasteScanner {
   // ── Camera ──────────────────────────────────────────────────────────
 
   async startCamera(): Promise<void> {
+    if (this.cameraStarting() || this.cameraActive()) return;
     this.cameraError.set(null);
 
     if (!navigator.mediaDevices?.getUserMedia) {
@@ -111,10 +123,17 @@ export class WasteScanner {
     }
 
     this.cameraStarting.set(true);
+    this.liveStatus.set('checking');
     try {
       this.mediaStream = await navigator.mediaDevices.getUserMedia({
-        video: true,
+        audio: false,
+        video: {
+          facingMode: { ideal: this.facingMode() },
+          width: { ideal: 640 },
+          height: { ideal: 480 },
+        },
       });
+      this.state.setLiveCameraActive(true);
       this.cameraActive.set(true);
     } catch (error) {
       this.cameraError.set(this.describeCameraError(error));
@@ -123,32 +142,20 @@ export class WasteScanner {
     }
   }
 
-  capturePhoto(): void {
-    const video = this.videoEl()?.nativeElement;
-    if (!video || !video.videoWidth || !video.videoHeight) {
-      this.cameraError.set('Camera is still starting — try again in a second.');
-      return;
-    }
-
-    const canvas = document.createElement('canvas');
-    canvas.width = video.videoWidth;
-    canvas.height = video.videoHeight;
-    const context = canvas.getContext('2d');
-    if (!context) {
-      this.cameraError.set('Could not capture the photo — please try again.');
-      return;
-    }
-    context.drawImage(video, 0, 0, canvas.width, canvas.height);
-
-    const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
+  async switchCamera(): Promise<void> {
+    const wasActive = this.cameraActive();
+    const nextFacingMode = this.facingMode() === 'environment' ? 'user' : 'environment';
     this.stopCamera();
+    this.facingMode.set(nextFacingMode);
+    if (wasActive) await this.startCamera();
+  }
 
-    canvas.toBlob((blob) => {
-      const file = blob
-        ? new File([blob], 'capture.jpg', { type: 'image/jpeg' })
-        : this.dataUrlToFile(dataUrl);
-      this.setPreview(dataUrl, file, 'Camera capture');
-    }, 'image/jpeg');
+  protected cameraModeLabel(): string {
+    return this.facingMode() === 'environment' ? 'Rear camera' : 'Front camera';
+  }
+
+  protected cameraSwitchLabel(): string {
+    return this.facingMode() === 'environment' ? 'Switch to front camera' : 'Switch to rear camera';
   }
 
   // ── Upload ──────────────────────────────────────────────────────────
@@ -268,6 +275,75 @@ export class WasteScanner {
     }
   }
 
+  private scheduleLiveDetection(delayMs = 450): void {
+    if (!this.cameraActive()) return;
+    if (this.liveTimer) clearTimeout(this.liveTimer);
+    this.liveTimer = setTimeout(() => void this.detectLiveFrame(), delayMs);
+  }
+
+  private async detectLiveFrame(): Promise<void> {
+    if (!this.cameraActive()) return;
+    if (this.liveScanInFlight) {
+      this.scheduleLiveDetection(200);
+      return;
+    }
+
+    const video = this.videoEl()?.nativeElement;
+    if (!video || video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA || !video.videoWidth) {
+      this.scheduleLiveDetection(250);
+      return;
+    }
+
+    this.liveScanInFlight = true;
+    const generation = this.cameraGeneration;
+    this.liveStatus.set('checking');
+    try {
+      // Downscale each frame before ONNX inference to keep phone CPU usage low.
+      const canvas = document.createElement('canvas');
+      canvas.width = 224;
+      canvas.height = 224;
+      const context = canvas.getContext('2d');
+      if (!context) throw new Error('Camera frame is not available.');
+      context.drawImage(video, 0, 0, canvas.width, canvas.height);
+      const blob = await new Promise<Blob | null>((resolve) =>
+        canvas.toBlob(resolve, 'image/jpeg', 0.78),
+      );
+      if (!blob) throw new Error('Could not read a frame from the camera.');
+
+      const frame = new File([blob], 'live-camera-frame.jpg', { type: 'image/jpeg' });
+      const result = await firstValueFrom(this.classificationService.classifyImage(frame));
+      if (!this.cameraActive() || generation !== this.cameraGeneration) return;
+      this.cameraError.set(null);
+
+      const candidate = result.status === 'uncertain' ? 'uncertain' : result.category_id;
+      if (candidate === this.candidateCategory) this.candidateFrames++;
+      else {
+        this.candidateCategory = candidate;
+        this.candidateFrames = 1;
+      }
+
+      if (this.candidateFrames >= 2) {
+        this.liveStatus.set(result.status === 'uncertain' ? 'uncertain' : 'detected');
+        const now = Date.now();
+        if (candidate !== this.publishedCategory || now - this.lastPublishedAt >= 3500) {
+          this.state.setLiveResult({ ...result, scanned_at: new Date(now).toISOString() });
+          this.publishedCategory = candidate;
+          this.lastPublishedAt = now;
+        }
+      }
+    } catch (error) {
+      if (generation === this.cameraGeneration) {
+        this.liveStatus.set('error');
+        this.cameraError.set(
+          error instanceof Error ? error.message : 'The on-device model could not scan this frame.',
+        );
+      }
+    } finally {
+      this.liveScanInFlight = false;
+      if (this.cameraActive()) this.scheduleLiveDetection(this.liveStatus() === 'error' ? 3500 : 450);
+    }
+  }
+
   // ── Helpers ─────────────────────────────────────────────────────────
 
   private setPreview(url: string | null, file: File, label: string): void {
@@ -283,17 +359,17 @@ export class WasteScanner {
     this.state.setError(null);
   }
 
-  private dataUrlToFile(dataUrl: string): File {
-    const [meta, base64] = dataUrl.split(',');
-    const mime = /:(.*?);/.exec(meta)?.[1] ?? 'image/jpeg';
-    const binary = atob(base64);
-    const bytes = new Uint8Array(binary.length);
-    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-    return new File([bytes], 'capture.jpg', { type: mime });
-  }
-
   private stopCamera(): void {
+    this.cameraGeneration++;
+    if (this.liveTimer) clearTimeout(this.liveTimer);
+    this.liveTimer = null;
     this.cameraActive.set(false);
+    this.state.setLiveCameraActive(false);
+    this.liveStatus.set('idle');
+    this.candidateCategory = '';
+    this.candidateFrames = 0;
+    this.publishedCategory = '';
+    this.lastPublishedAt = 0;
     this.mediaStream?.getTracks().forEach((track) => track.stop());
     this.mediaStream = null;
     const video = this.videoEl()?.nativeElement;

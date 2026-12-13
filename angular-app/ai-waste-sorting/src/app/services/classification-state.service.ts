@@ -11,6 +11,7 @@ export class ClassificationStateService {
   readonly history = signal<ClassificationResult[]>([]);
   readonly scannerReset = signal(0);
   readonly scanning = signal(false);
+  readonly liveCameraActive = signal(false);
   readonly error = signal<string | null>(null);
 
   setResult(result: ClassificationResult | null): void {
@@ -20,6 +21,15 @@ export class ClassificationStateService {
 
   setScanning(scanning: boolean): void {
     this.scanning.set(scanning);
+  }
+
+  setLiveCameraActive(active: boolean): void {
+    this.liveCameraActive.set(active);
+  }
+
+  setLiveResult(result: ClassificationResult): void {
+    // Live frames update the display without creating a history row per frame.
+    this.result.set(result);
   }
 
   setError(message: string | null): void {

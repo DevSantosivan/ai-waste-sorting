@@ -60,11 +60,20 @@
 // Camera
 
 .camera-frame {
+  position: relative;
   border-radius: 12px;
   overflow: hidden;
   background: #0f172a;
   aspect-ratio: 4 / 3;
 }
+
+.camera-mode-chip,.live-status { position:absolute; z-index:1; display:inline-flex; align-items:center; gap:7px; border:1px solid #ffffff35; border-radius:999px; color:#fff; background:#102318c9; backdrop-filter:blur(8px); font-size:.74rem; font-weight:650; }
+.camera-mode-chip { top:12px; right:12px; padding:7px 10px; }
+.live-status { bottom:12px; left:12px; max-width:calc(100% - 24px); padding:8px 11px; }
+.live-status i { width:7px; height:7px; flex:none; border-radius:50%; background:#b8e58e; box-shadow:0 0 0 3px #b8e58e35; animation:live-pulse 1.6s ease-in-out infinite; }
+.live-status.live-detected i { background:#78e49b; box-shadow:0 0 0 3px #78e49b35; }
+.live-status.live-error i { background:#ffc178; box-shadow:0 0 0 3px #ffc17835; }
+@keyframes live-pulse { 50% { opacity:.5; } }
 
 .camera-feed {
   display: block;
@@ -319,6 +328,8 @@
   .tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; padding: 4px; border-radius: 13px; background: #f2f5f1; }
   .tab { padding: 9px 4px; border-radius: 10px; font-size: .76rem; white-space: nowrap; }
   .tab.active { background: white; color: var(--color-primary-dark); box-shadow: 0 1px 4px #1b2d201c; }
-  .actions { display: grid; grid-template-columns: 1fr; }
+  .actions { display: grid; grid-template-columns: 1fr 1fr; }
+  .actions:has(> button:only-child) { grid-template-columns:1fr; }
+  .actions button { padding-inline:10px; font-size:.82rem; }
   .sample-grid { gap: 8px; }
 }

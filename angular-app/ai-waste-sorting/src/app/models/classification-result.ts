@@ -1,4 +1,4 @@
-/** Shape returned by the backend `POST /api/classify` endpoint. */
+/** Result produced locally by the on-device waste classifier. */
 
 export interface TopPrediction {
   class: string;

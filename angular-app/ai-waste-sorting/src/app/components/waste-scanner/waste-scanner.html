@@ -35,23 +35,31 @@
             playsinline
             class="camera-feed"
           ></video>
+          <span class="camera-mode-chip">{{ cameraModeLabel() }}</span>
+          <span class="live-status" [class.live-detected]="liveStatus() === 'detected'" [class.live-error]="liveStatus() === 'error' || liveStatus() === 'uncertain'" role="status" aria-live="polite">
+            <i></i>
+            @if (liveStatus() === 'detected') { {{ state.result()?.predicted_class }} detected }
+            @else if (liveStatus() === 'uncertain') { Move closer for a clearer match }
+            @else if (liveStatus() === 'error') { On-device AI unavailable }
+            @else { Live scan · point at one item }
+          </span>
         </div>
         <div class="actions">
           <button
             type="button"
             class="btn btn-secondary"
-            (click)="stopCameraManually()"
+            (click)="switchCamera()"
           >
-            Stop Camera
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l4 4-4 4M3 6h18M7 22l-4-4 4-4m14 4H3"/></svg>{{ cameraSwitchLabel() }}
           </button>
-          <button type="button" class="btn btn-primary" (click)="capturePhoto()">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l1.5-2h7L17 7h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg> Capture Photo
+          <button type="button" class="btn btn-primary" (click)="stopCameraManually()">
+            Stop live scan
           </button>
         </div>
       } @else {
         <div class="camera-placeholder">
           <svg class="camera-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l1.5-2h7L17 7h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
-          <p>Grant camera access to take a photo of your waste item.</p>
+          <p>Point the camera at one item. The on-device AI will detect it automatically.</p>
         </div>
         <div class="actions">
           <button
@@ -64,7 +72,7 @@
               <span class="spinner spinner-light" aria-hidden="true"></span>
               Starting…
             } @else {
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l1.5-2h7L17 7h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg> Start Camera
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l1.5-2h7L17 7h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg> Start live scan
             }
           </button>
         </div>
