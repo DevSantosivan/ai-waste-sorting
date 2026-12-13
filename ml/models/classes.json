@@ -1,0 +1,18 @@
+{
+  "class_names": [
+    "glass",
+    "metal",
+    "organic",
+    "paper",
+    "plastic",
+    "residual"
+  ],
+  "val_accuracy": 0.8696,
+  "test_accuracy": 0.8682,
+  "trained_on": "realwaste_six_ui_categories",
+  "confidence_threshold": 60,
+  "unsupported_categories": [
+    "ewaste",
+    "hazardous"
+  ]
+}

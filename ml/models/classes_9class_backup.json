@@ -1,0 +1,15 @@
+{
+  "class_names": [
+    "Cardboard",
+    "Food Organics",
+    "Glass",
+    "Metal",
+    "Miscellaneous Trash",
+    "Paper",
+    "Plastic",
+    "Textile Trash",
+    "Vegetation"
+  ],
+  "val_accuracy": 0.7875920084121977,
+  "trained_on": "realwaste"
+}

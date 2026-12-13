@@ -1,0 +1,135 @@
+{
+  "model": "waste_classifier_categories_candidate.pth",
+  "categories": [
+    "glass",
+    "metal",
+    "organic",
+    "paper",
+    "plastic",
+    "residual"
+  ],
+  "dataset_images": 4752,
+  "split_sizes": {
+    "train": 3326,
+    "validation": 713,
+    "test": 713
+  },
+  "best_epoch": 2,
+  "best_validation_accuracy": 0.8695652173913043,
+  "held_out_test_accuracy": 0.8681626928471248,
+  "per_category_test": {
+    "glass": {
+      "precision": 0.8947368421052632,
+      "recall": 0.8095238095238095,
+      "f1": 0.85,
+      "support": 63
+    },
+    "metal": {
+      "precision": 0.819672131147541,
+      "recall": 0.8403361344537815,
+      "f1": 0.8298755186721992,
+      "support": 119
+    },
+    "organic": {
+      "precision": 0.917910447761194,
+      "recall": 0.968503937007874,
+      "f1": 0.9425287356321839,
+      "support": 127
+    },
+    "paper": {
+      "precision": 0.9014084507042254,
+      "recall": 0.8888888888888888,
+      "f1": 0.8951048951048951,
+      "support": 144
+    },
+    "plastic": {
+      "precision": 0.8226950354609929,
+      "recall": 0.8405797101449275,
+      "f1": 0.8315412186379928,
+      "support": 138
+    },
+    "residual": {
+      "precision": 0.8632478632478633,
+      "recall": 0.8278688524590164,
+      "f1": 0.8451882845188284,
+      "support": 122
+    }
+  },
+  "confusion_matrix": [
+    [
+      51,
+      5,
+      0,
+      0,
+      6,
+      1
+    ],
+    [
+      2,
+      100,
+      2,
+      3,
+      7,
+      5
+    ],
+    [
+      0,
+      0,
+      123,
+      0,
+      1,
+      3
+    ],
+    [
+      0,
+      2,
+      2,
+      128,
+      6,
+      6
+    ],
+    [
+      4,
+      12,
+      1,
+      4,
+      116,
+      1
+    ],
+    [
+      0,
+      3,
+      6,
+      7,
+      5,
+      101
+    ]
+  ],
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.3868,
+      "train_accuracy": 0.8776,
+      "validation_accuracy": 0.8597
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.3526,
+      "train_accuracy": 0.8818,
+      "validation_accuracy": 0.8696
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.3447,
+      "train_accuracy": 0.8839,
+      "validation_accuracy": 0.8654
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.3323,
+      "train_accuracy": 0.8888,
+      "validation_accuracy": 0.864
+    }
+  ],
+  "note": "E-waste and hazardous are absent from the RealWaste dataset and are not supported by this classifier."
+}

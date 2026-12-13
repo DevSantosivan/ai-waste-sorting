@@ -1,0 +1,182 @@
+<section class="card scanner-card" aria-labelledby="scanner-title">
+  <h2 id="scanner-title" class="card-title">Waste Scanner</h2>
+
+  <div class="tabs" role="tablist" aria-label="Image source">
+    @for (tab of tabs; track tab.id) {
+      <button
+        type="button"
+        role="tab"
+        class="tab"
+        [class.active]="activeTab() === tab.id"
+        [attr.aria-selected]="activeTab() === tab.id"
+        (click)="selectTab(tab.id)"
+      >
+        {{ tab.label }}
+      </button>
+    }
+  </div>
+
+  <!-- Camera tab -->
+  @if (activeTab() === 'camera') {
+    <div class="tab-panel" role="tabpanel" aria-label="Camera">
+      @if (cameraError()) {
+        <p class="error-banner" role="alert">
+          <span aria-hidden="true">!</span>
+          {{ cameraError() }}
+        </p>
+      }
+
+      @if (cameraActive()) {
+        <div class="camera-frame">
+          <video
+            #videoEl
+            autoplay
+            muted
+            playsinline
+            class="camera-feed"
+          ></video>
+        </div>
+        <div class="actions">
+          <button
+            type="button"
+            class="btn btn-secondary"
+            (click)="stopCameraManually()"
+          >
+            Stop Camera
+          </button>
+          <button type="button" class="btn btn-primary" (click)="capturePhoto()">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l1.5-2h7L17 7h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg> Capture Photo
+          </button>
+        </div>
+      } @else {
+        <div class="camera-placeholder">
+          <svg class="camera-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l1.5-2h7L17 7h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+          <p>Grant camera access to take a photo of your waste item.</p>
+        </div>
+        <div class="actions">
+          <button
+            type="button"
+            class="btn btn-primary"
+            [disabled]="cameraStarting()"
+            (click)="startCamera()"
+          >
+            @if (cameraStarting()) {
+              <span class="spinner spinner-light" aria-hidden="true"></span>
+              Starting…
+            } @else {
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l1.5-2h7L17 7h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg> Start Camera
+            }
+          </button>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- Upload tab -->
+  @if (activeTab() === 'upload') {
+    <div class="tab-panel" role="tabpanel" aria-label="Upload file">
+      <div
+        class="dropzone"
+        [class.drag-over]="dropZoneActive()"
+        (click)="openFilePicker()"
+        (keydown.enter)="openFilePicker()"
+        (keydown.space)="openFilePicker()"
+        (dragover)="onDragOver($event)"
+        (dragleave)="onDragLeave($event)"
+        (drop)="onDrop($event)"
+        tabindex="0"
+        role="button"
+        aria-label="Upload an image: click or drag an image file here"
+      >
+        <svg class="dropzone-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 16v-6m-3 3 3-3 3 3"/></svg>
+        <p class="dropzone-title">Click or drag an image here</p>
+        <p class="dropzone-hint">JPG, PNG or WebP</p>
+      </div>
+      <input
+        #fileInput
+        type="file"
+        accept="image/*"
+        hidden
+        (change)="onFileSelected($event)"
+      />
+    </div>
+  }
+
+  <!-- Sample images tab -->
+  @if (activeTab() === 'sample') {
+    <div class="tab-panel" role="tabpanel" aria-label="Sample images">
+      <p class="panel-hint">Pick a dataset sample to try the classifier.</p>
+      <div class="sample-grid">
+        @for (sample of samples; track sample.id) {
+          <button
+            type="button"
+            class="sample-tile"
+            [class.selected]="selectedSampleId() === sample.id"
+            [class.unavailable]="sample.unavailable"
+            [disabled]="sample.unavailable"
+            [attr.aria-disabled]="sample.unavailable"
+            (click)="selectSample(sample)"
+          >
+            @if (sample.unavailable) {
+              <span class="sample-placeholder">
+                <span class="sample-placeholder-icon" aria-hidden="true">—</span>
+                <span class="sample-placeholder-text">No sample yet</span>
+              </span>
+            } @else {
+              <img
+                class="sample-thumb"
+                [src]="sample.url"
+                [alt]="sample.name + ' sample'"
+                loading="lazy"
+              />
+            }
+            <span class="sample-label">{{ sample.name }}</span>
+          </button>
+        }
+      </div>
+    </div>
+  }
+
+  <!-- Preview + scan -->
+  @if (previewUrl()) {
+    <div class="preview">
+      <div class="preview-frame">
+        <img [src]="previewUrl()" alt="Selected waste image preview" />
+      </div>
+      <div class="preview-meta">
+        <span class="preview-label" [title]="previewLabel() ?? ''">{{
+          previewLabel()
+        }}</span>
+        <button
+          type="button"
+          class="btn-text"
+          (click)="clearPreview()"
+          [disabled]="state.scanning()"
+        >
+          Remove image
+        </button>
+      </div>
+      <button
+        type="button"
+        class="btn btn-primary btn-scan"
+        [disabled]="state.scanning() || preparingSample()"
+        (click)="scanWaste()"
+      >
+        @if (state.scanning()) {
+          <span class="spinner spinner-light" aria-hidden="true"></span>
+          Scanning…
+        } @else {
+          Scan waste
+        }
+      </button>
+    </div>
+  }
+
+  <!-- Shared error banner -->
+  @if (state.error(); as errorMessage) {
+    <p class="error-banner" role="alert">
+      <span aria-hidden="true">!</span>
+      {{ errorMessage }}
+    </p>
+  }
+</section>
