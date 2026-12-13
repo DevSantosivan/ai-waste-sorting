@@ -7,9 +7,11 @@ import {
   WasteCategory,
   resolveCategory,
 } from '../../models/waste-categories';
+import { WasteCategoryIconComponent } from '../../ui/waste-category-icon.component';
 
 @Component({
   selector: 'app-classification-result',
+  imports: [WasteCategoryIconComponent],
   templateUrl: './classification-result.html',
   styleUrl: './classification-result.scss',
 })
@@ -34,7 +36,15 @@ export class ClassificationResult {
 
   protected readonly topPredictions = computed<TopPrediction[]>(() => {
     const predictions = this.result()?.top_predictions ?? [];
-    return predictions.slice(0, 3);
+    const selectedId = this.category().id;
+    const alternatives = predictions.filter((prediction) => {
+      const predictedCategory = resolveCategory(
+        prediction.class.toLowerCase(),
+        prediction.class,
+      );
+      return this.isUncertain() || predictedCategory.id !== selectedId;
+    });
+    return alternatives.slice(0, 2);
   });
 
   protected readonly scannedAt = computed<string | null>(() => {
@@ -65,5 +75,15 @@ export class ClassificationResult {
     if (value >= 70) return 'var(--color-primary)';
     if (value >= 40) return 'var(--color-amber)';
     return '#ef4444';
+  }
+
+  protected confidenceDescription(value: number): string {
+    if (value >= 85) return 'High model confidence';
+    if (value >= 60) return 'Moderate model confidence';
+    return 'Low model confidence';
+  }
+
+  protected scanAnother(): void {
+    this.state.requestScannerReset();
   }
 }

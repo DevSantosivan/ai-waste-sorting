@@ -18,6 +18,14 @@
       }
     },
     {
+      "name": "offline-ai",
+      "installMode": "prefetch",
+      "updateMode": "prefetch",
+      "resources": {
+        "files": ["/models/*.onnx", "/ort/*.wasm", "/ort/*.mjs"]
+      }
+    },
+    {
       "name": "assets",
       "installMode": "lazy",
       "updateMode": "prefetch",

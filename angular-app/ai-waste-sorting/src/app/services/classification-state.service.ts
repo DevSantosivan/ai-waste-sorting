@@ -9,6 +9,7 @@ import { ClassificationResult } from '../models/classification-result';
 export class ClassificationStateService {
   readonly result = signal<ClassificationResult | null>(null);
   readonly history = signal<ClassificationResult[]>([]);
+  readonly scannerReset = signal(0);
   readonly scanning = signal(false);
   readonly error = signal<string | null>(null);
 
@@ -23,5 +24,11 @@ export class ClassificationStateService {
 
   setError(message: string | null): void {
     this.error.set(message);
+  }
+
+  requestScannerReset(): void {
+    this.result.set(null);
+    this.error.set(null);
+    this.scannerReset.update((request) => request + 1);
   }
 }

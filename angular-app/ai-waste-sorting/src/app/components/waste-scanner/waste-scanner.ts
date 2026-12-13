@@ -5,6 +5,7 @@ import {
   effect,
   inject,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
@@ -71,6 +72,15 @@ export class WasteScanner {
           });
         }
       }
+    });
+
+    effect(() => {
+      const resetRequest = this.state.scannerReset();
+      if (!resetRequest) return;
+      untracked(() => {
+        this.clearPreview();
+        this.selectTab('camera');
+      });
     });
 
     this.destroyRef.onDestroy(() => this.stopCamera());

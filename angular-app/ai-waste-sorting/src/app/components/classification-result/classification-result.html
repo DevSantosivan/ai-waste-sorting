@@ -1,101 +1,50 @@
 <section class="card result-card" aria-labelledby="result-title">
-  <h2 id="result-title" class="card-title">Classification Result</h2>
+  <div class="result-heading">
+    <div><p class="eyebrow">Your scan</p><h2 id="result-title" class="card-title">Classification result</h2></div>
+    @if (result() && !isUncertain()) { <span class="result-ready"><i></i> Identified</span> }
+  </div>
 
-  <!-- Empty state -->
   @if (!result() && !scanning()) {
     <div class="empty-state">
-      <svg class="empty-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h5M8 17h3"/></svg>
-      <p>No scan yet — capture, upload, or pick a sample image.</p>
+      <span class="empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h5M8 17h3"/></svg></span>
+      <h3>Your result will show here</h3>
+      <p>Take a photo, upload an image, or choose a sample to get a sorting recommendation.</p>
     </div>
   }
 
-  <!-- Scanning state (only before any result exists) -->
   @if (scanning() && !result()) {
-    <div class="scanning-state" role="status">
-      <span class="spinner spinner-dark" aria-hidden="true"></span>
-      <p>Analyzing image…</p>
-    </div>
+    <div class="scanning-state" role="status"><span class="spinner spinner-dark" aria-hidden="true"></span><p>Checking the item…</p><small>This usually takes a few seconds.</small></div>
   }
 
-  <!-- Result -->
   @if (result(); as r) {
     <div class="result-body" [class.uncertain]="isUncertain()">
-      @if (isUncertain()) {
-        <p class="uncertain-banner" role="status">
-          <span aria-hidden="true">!</span>
-          Uncertain — try a clearer photo
-        </p>
-      }
+      @if (scanning()) { <p class="refreshing-banner" role="status"><span class="spinner spinner-dark" aria-hidden="true"></span> Checking the new photo…</p> }
+      @if (isUncertain()) { <p class="uncertain-banner" role="status"><span aria-hidden="true">!</span><span><strong>We couldn't identify this item confidently.</strong><small>Try a closer photo with better light and one item in frame.</small></span></p> }
 
-      <div class="result-headline">
-        <span
-          class="category-badge"
-          [style.backgroundColor]="category().color + '1A'"
-          [style.color]="category().color"
-          [style.borderColor]="category().color + '55'"
-        >
-          {{ category().name }}
-        </span>
-        <h3 class="category-name">{{ r.predicted_class }}</h3>
+      <div class="result-hero" [style.--result-color]="category().color">
+        <div class="result-symbol" aria-hidden="true">@if (!isUncertain()) { <app-waste-category-icon [categoryId]="category().id"/> } @else { <svg viewBox="0 0 24 24"><path d="M12 3 2.8 20h18.4z"/><path d="M12 9v4m0 3v.1"/></svg> }</div>
+        <div class="result-category"><p class="eyebrow">{{ isUncertain() ? 'NEEDS ANOTHER PHOTO' : 'SORT THIS AS' }}</p><h3>{{ isUncertain() ? 'Not sure yet' : category().name }}</h3></div>
+        <div class="result-confidence"><strong [style.color]="confidenceColor(r.confidence)">{{ r.confidence }}<small>%</small></strong><span>{{ confidenceDescription(r.confidence) }}</span></div>
       </div>
 
-      <div class="confidence">
-        <span class="confidence-value" [style.color]="confidenceColor(r.confidence)">
-          {{ r.confidence }}<span class="confidence-unit">%</span>
-        </span>
-        <span class="confidence-label">confidence</span>
-      </div>
-
-      <div
-        class="progress-track"
-        role="progressbar"
-        [attr.aria-valuenow]="r.confidence"
-        aria-valuemin="0"
-        aria-valuemax="100"
-        [attr.aria-label]="'Confidence ' + r.confidence + '%'"
-      >
-        <div
-          class="progress-fill"
-          [style.width.%]="r.confidence"
-          [style.background-color]="confidenceColor(r.confidence)"
-        ></div>
+      <div class="confidence-details">
+        <div class="progress-track" role="progressbar" [attr.aria-valuenow]="r.confidence" aria-valuemin="0" aria-valuemax="100" [attr.aria-label]="'Model confidence ' + r.confidence + '%'">
+          <div class="progress-fill" [style.width.%]="r.confidence" [style.background-color]="confidenceColor(r.confidence)"></div>
+        </div>
+        <small>Model confidence is a score, not a guarantee of accuracy.</small>
       </div>
 
       @if (topPredictions().length > 0) {
-        <div class="predictions">
-          <h4 class="section-label">Top predictions</h4>
-          <ul class="prediction-list">
-            @for (prediction of topPredictions(); track prediction.class) {
-              <li class="prediction-row">
-                <span class="prediction-name">{{
-                  predictionCategory(prediction).name
-                }}</span>
-                <div class="prediction-bar-track">
-                  <div
-                    class="prediction-bar-fill"
-                    [style.width.%]="prediction.confidence"
-                    [style.background-color]="predictionCategory(prediction).color"
-                  ></div>
-                </div>
-                <span class="prediction-value">{{ prediction.confidence }}%</span>
-              </li>
-            }
-          </ul>
-        </div>
+        <div class="predictions"><h4 class="section-label">Other likely categories</h4><ul class="prediction-list">
+          @for (prediction of topPredictions(); track prediction.class) {
+            <li class="prediction-row"><span class="prediction-name">{{ predictionCategory(prediction).name }}</span><div class="prediction-bar-track"><div class="prediction-bar-fill" [style.width.%]="prediction.confidence" [style.background-color]="predictionCategory(prediction).color"></div></div><span class="prediction-value">{{ prediction.confidence }}%</span></li>
+          }
+        </ul></div>
       }
 
-      <div class="disposal-box" [style.borderColor]="category().color + '40'">
-        <h4 class="section-label">Disposal Guide</h4>
-        <p class="disposal-text">
-          {{ r.disposal_recommendation || category().guide }}
-        </p>
-      </div>
-
-      @if (scannedAt(); as timestamp) {
-        <p class="timestamp">
-          <span aria-hidden="true">·</span> Scanned {{ timestamp }}
-        </p>
-      }
+      <div class="disposal-box" [style.borderColor]="category().color + '40'"><h4 class="section-label">What to do next</h4><p class="disposal-text">{{ r.disposal_recommendation || category().guide }}</p></div>
+      @if (scannedAt(); as timestamp) { <p class="timestamp"><span aria-hidden="true">·</span> Scanned {{ timestamp }}</p> }
+      <button type="button" class="btn btn-secondary scan-another" [disabled]="scanning()" (click)="scanAnother()">Scan another item <span aria-hidden="true">→</span></button>
     </div>
   }
 </section>
