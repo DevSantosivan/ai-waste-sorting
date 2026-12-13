@@ -346,7 +346,7 @@ app-root { display: block; min-height: 100vh; }
   .logo { width: 43px; height: 43px; border-radius: 13px; }
   .header-text h1 { font-size: 1.08rem; }
   .header-text p { font-size: .76rem; line-height: 1.35; }
-  .header-status { font-size:.7rem; gap:6px; }
+  .header-status { margin-left:auto; font-size:.7rem; gap:6px; }
   .desktop-nav { display:none; }
   .welcome-panel { min-height:0; padding:25px 22px; border-radius:20px; margin-bottom:15px; }
   .welcome-copy { max-width:72%; }
