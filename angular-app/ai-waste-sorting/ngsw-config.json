@@ -22,7 +22,7 @@
       "installMode": "prefetch",
       "updateMode": "prefetch",
       "resources": {
-        "files": ["/models/*.onnx", "/ort/*.wasm", "/ort/*.mjs"]
+        "files": ["/models/*.onnx", "/models/*.json", "/ort/*.wasm", "/ort/*.mjs"]
       }
     },
     {

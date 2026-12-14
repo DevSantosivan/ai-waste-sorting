@@ -7,12 +7,7 @@
     "plastic",
     "residual"
   ],
-  "val_accuracy": 0.8696,
-  "test_accuracy": 0.8682,
-  "trained_on": "realwaste_six_ui_categories",
-  "confidence_threshold": 72,
-  "unsupported_categories": [
-    "ewaste",
-    "hazardous"
-  ]
+  "val_accuracy": 0.8934081346423562,
+  "test_accuracy": 0.8877980364656382,
+  "trained_on": "realwaste_plus_category_collection"
 }

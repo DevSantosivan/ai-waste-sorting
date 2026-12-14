@@ -6,7 +6,6 @@ import { ClassificationResult } from './components/classification-result/classif
 import { WASTE_CATEGORIES } from './models/waste-categories';
 import { ClassificationStateService } from './services/classification-state.service';
 import { WasteClassificationService } from './services/waste-classification.service';
-import { WasteCategoryIconComponent } from './ui/waste-category-icon.component';
 
 interface InstallPromptEvent extends Event {
   prompt(): Promise<void>;
@@ -14,7 +13,7 @@ interface InstallPromptEvent extends Event {
 }
 
 @Component({
-  imports: [WasteScanner, ClassificationResult, DatePipe, WasteCategoryIconComponent],
+  imports: [WasteScanner, ClassificationResult, DatePipe],
   selector: 'app-root',
   styleUrl: './app.scss',
   templateUrl: './app.html',

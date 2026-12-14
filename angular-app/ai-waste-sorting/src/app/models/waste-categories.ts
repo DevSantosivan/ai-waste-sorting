@@ -47,19 +47,6 @@ export const WASTE_CATEGORIES: readonly WasteCategory[] = [
     color: '#6A5D7B',
     guide: 'Dispose of via general waste collection.',
   },
-  {
-    id: 'ewaste',
-    name: 'E-waste',
-    color: '#9E9D24',
-    guide: 'Take to authorized e-waste collection points.',
-  },
-  {
-    id: 'hazardous',
-    name: 'Hazardous',
-    color: '#D9534F',
-    guide:
-      'Follow hazardous-waste disposal procedures; never mix with regular trash.',
-  },
 ] as const;
 
 const CATEGORY_BY_ID = new Map(WASTE_CATEGORIES.map((c) => [c.id, c]));
@@ -86,8 +73,7 @@ export interface SampleTile {
 
 /**
  * Sample images shipped in `public/samples/` (copied from the RealWaste
- * dataset). E-waste and hazardous have no dataset image — rendered as
- * disabled placeholder tiles.
+ * dataset) and available for current sample scans.
  */
 export const SAMPLE_IMAGES: readonly SampleTile[] = [
   { id: 'plastic', name: 'Plastic', url: 'samples/plastic.jpg' },
@@ -96,8 +82,6 @@ export const SAMPLE_IMAGES: readonly SampleTile[] = [
   { id: 'glass', name: 'Glass', url: 'samples/glass.jpg' },
   { id: 'organic', name: 'Organic', url: 'samples/organic.jpg' },
   { id: 'residual', name: 'Residual', url: 'samples/residual.jpg' },
-  { id: 'ewaste', name: 'E-waste', url: null, unavailable: true },
-  { id: 'hazardous', name: 'Hazardous', url: null, unavailable: true },
 ] as const;
 
 export function getCategoryById(id: string | null | undefined): WasteCategory {

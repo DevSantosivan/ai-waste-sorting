@@ -1,10 +1,10 @@
-"""Export the six-category waste classifier to ONNX for in-browser inference.
+"""Export the latest category model to ONNX for in-browser inference.
 
 The exported model is bundled with the Angular PWA and runs client-side via
 onnxruntime-web, so the deployed app classifies photos fully offline.
 
 Outputs:
-  ml/models/waste_classifier_6cat.onnx   (input: float32 [1,3,224,224], output: logits [1,6])
+  ml/models/waste_classifier.onnx and Angular public/models/waste-classifier.onnx
 
 Usage:
   ml/.venv-export/Scripts/python.exe ml/export_onnx.py
@@ -13,6 +13,7 @@ Usage:
 from __future__ import annotations
 
 import json
+import shutil
 from pathlib import Path
 
 import numpy as np
@@ -23,8 +24,9 @@ from PIL import Image
 from torchvision import models, transforms
 
 ROOT = Path(__file__).resolve().parent
-CHECKPOINT_PATH = ROOT / "models" / "waste_classifier_best.pth"
-OUTPUT_PATH = ROOT / "models" / "waste_classifier_6cat.onnx"
+CHECKPOINT_PATH = ROOT / "models" / "waste_classifier_categories_candidate.pth"
+OUTPUT_PATH = ROOT / "models" / "waste_classifier.onnx"
+APP_MODEL_PATH = ROOT.parent / "angular-app" / "ai-waste-sorting" / "public" / "models" / "waste-classifier.onnx"
 SAMPLE_IMAGE = ROOT / "data" / "realwaste" / "Glass_15.jpg"
 IMG_SIZE = 224
 IMAGENET_MEAN = (0.485, 0.456, 0.406)
@@ -98,19 +100,23 @@ def main() -> None:
     if max_diff >= 1e-3 or not same_argmax:
         raise SystemExit("ONNX export verification FAILED")
 
+    APP_MODEL_PATH.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(OUTPUT_PATH, APP_MODEL_PATH)
+
     info = {
         "file": OUTPUT_PATH.name,
         "class_names": class_names,
         "input": "float32 [1,3,224,224], RGB, resized 224x224, ImageNet-normalized",
-        "output": "logits [1,6] — apply softmax client-side",
+        "output": f"logits [1,{len(class_names)}] — apply softmax client-side",
         "source_checkpoint": CHECKPOINT_PATH.name,
         "val_acc": checkpoint.get("val_acc"),
-        "uncertainty_threshold_pct": 60.0,
+        "uncertainty_threshold_pct": 80.0,
     }
-    (ROOT / "models" / "waste_classifier_6cat.onnx.json").write_text(
-        json.dumps(info, indent=2), encoding="utf-8"
-    )
-    print("Model info saved.")
+    metadata = json.dumps(info, indent=2)
+    metadata_path = ROOT / "models" / "waste_classifier.onnx.json"
+    metadata_path.write_text(metadata, encoding="utf-8")
+    (APP_MODEL_PATH.parent / "waste-classifier.onnx.json").write_text(metadata, encoding="utf-8")
+    print(f"Model info saved: {metadata_path}")
 
 
 if __name__ == "__main__":

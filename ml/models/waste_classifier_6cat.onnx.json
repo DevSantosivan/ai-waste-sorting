@@ -12,5 +12,5 @@
   "output": "logits [1,6] \u2014 apply softmax client-side",
   "source_checkpoint": "waste_classifier_best.pth",
   "val_acc": 0.8695652173913043,
-  "uncertainty_threshold_pct": 72.0
+  "uncertainty_threshold_pct": 80.0
 }

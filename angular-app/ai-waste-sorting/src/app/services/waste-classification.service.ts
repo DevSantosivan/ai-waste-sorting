@@ -6,14 +6,16 @@ import { ClassificationResult, TopPrediction } from '../models/classification-re
 // instead of requesting the optional WebGPU/JSEP runtime files.
 type OrtModule = typeof import('onnxruntime-web/wasm');
 
-const CLASS_ORDER = ['glass', 'metal', 'organic', 'paper', 'plastic', 'residual'] as const;
-const LABELS: Record<(typeof CLASS_ORDER)[number], string> = {
+const DEFAULT_CLASS_ORDER = ['glass', 'metal', 'organic', 'paper', 'plastic', 'residual'] as const;
+const LABELS: Record<string, string> = {
   glass: 'Glass',
   metal: 'Metal',
   organic: 'Organic',
   paper: 'Paper',
   plastic: 'Plastic',
   residual: 'Residual',
+  ewaste: 'E-waste',
+  hazardous: 'Hazardous',
 };
 const RECOMMENDATIONS: Record<string, string> = {
   plastic: 'Clean and place in the recyclable collection stream.',
@@ -22,19 +24,23 @@ const RECOMMENDATIONS: Record<string, string> = {
   glass: 'Handle carefully; rinse and follow local glass collection rules.',
   organic: 'Separate biodegradable food scraps for composting.',
   residual: 'Dispose of via general waste collection.',
+  ewaste: 'Take electronics and batteries to an authorized e-waste collection point.',
+  hazardous: 'Keep separate and follow your local hazardous-waste collection guidance.',
   uncertain: 'Could not identify this item confidently. Try a clearer, well-lit photo.',
 };
 const MODEL_URL = '/models/waste-classifier.onnx';
+const MODEL_METADATA_URL = '/models/waste-classifier.onnx.json';
 const INPUT_SIZE = 224;
 const IMAGENET_MEAN = [0.485, 0.456, 0.406];
 const IMAGENET_STD = [0.229, 0.224, 0.225];
 // Avoid returning a confident-looking label when the top classes are close.
-const UNCERTAINTY_THRESHOLD = 72;
-const MIN_CONFIDENCE_GAP = 12;
+const UNCERTAINTY_THRESHOLD = 80;
+const MIN_CONFIDENCE_GAP = 15;
 
 @Injectable({ providedIn: 'root' })
 export class WasteClassificationService {
   private ort: OrtModule | null = null;
+  private classOrder: readonly string[] = DEFAULT_CLASS_ORDER;
   private session: import('onnxruntime-web/wasm').InferenceSession | null = null;
   private sessionPromise: Promise<import('onnxruntime-web/wasm').InferenceSession> | null = null;
 
@@ -68,6 +74,7 @@ export class WasteClassificationService {
       const ort = await import('onnxruntime-web/wasm');
       const appBase = document.baseURI;
       ort.env.wasm.wasmPaths = new URL('ort/', appBase).href;
+      await this.loadClassOrder(new URL(MODEL_METADATA_URL.slice(1), appBase).href);
       // Single-threaded WASM works on iOS Safari and does not require COOP/COEP.
       ort.env.wasm.numThreads = 1;
       this.ort = ort;
@@ -96,6 +103,20 @@ export class WasteClassificationService {
     const output = results[session.outputNames[0]];
     if (!output) throw new Error('The on-device AI model returned no result.');
     return this.buildResult(softmax(output.data as Float32Array));
+  }
+
+  private async loadClassOrder(url: string): Promise<void> {
+    try {
+      const response = await fetch(url, { cache: 'force-cache' });
+      if (!response.ok) return;
+      const metadata = await response.json() as { class_names?: unknown };
+      if (Array.isArray(metadata.class_names) && metadata.class_names.length > 1 &&
+          metadata.class_names.every((name) => typeof name === 'string' && name in LABELS)) {
+        this.classOrder = metadata.class_names;
+      }
+    } catch {
+      // Existing six-class deployments keep using their built-in class order.
+    }
   }
 
   /** Resize and normalize exactly like the Python validation pipeline. */
@@ -142,7 +163,7 @@ export class WasteClassificationService {
   }
 
   private buildResult(probabilities: number[]): ClassificationResult {
-    const ranked = CLASS_ORDER.map((id, index) => ({ id, probability: probabilities[index] ?? 0 }))
+    const ranked = this.classOrder.map((id, index) => ({ id, probability: probabilities[index] ?? 0 }))
       .sort((left, right) => right.probability - left.probability);
     const top = ranked[0];
     const confidence = Math.round(top.probability * 1000) / 10;
