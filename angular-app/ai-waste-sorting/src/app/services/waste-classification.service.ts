@@ -28,7 +28,9 @@ const MODEL_URL = '/models/waste-classifier.onnx';
 const INPUT_SIZE = 224;
 const IMAGENET_MEAN = [0.485, 0.456, 0.406];
 const IMAGENET_STD = [0.229, 0.224, 0.225];
-const UNCERTAINTY_THRESHOLD = 60;
+// Avoid returning a confident-looking label when the top classes are close.
+const UNCERTAINTY_THRESHOLD = 72;
+const MIN_CONFIDENCE_GAP = 12;
 
 @Injectable({ providedIn: 'root' })
 export class WasteClassificationService {
@@ -144,12 +146,13 @@ export class WasteClassificationService {
       .sort((left, right) => right.probability - left.probability);
     const top = ranked[0];
     const confidence = Math.round(top.probability * 1000) / 10;
+    const confidenceGap = Math.round(((top.probability - (ranked[1]?.probability ?? 0)) * 1000)) / 10;
     const topPredictions: TopPrediction[] = ranked.slice(0, 3).map(({ id, probability }) => ({
       class: LABELS[id],
       confidence: Math.round(probability * 1000) / 10,
     }));
 
-    if (confidence < UNCERTAINTY_THRESHOLD) {
+    if (confidence < UNCERTAINTY_THRESHOLD || confidenceGap < MIN_CONFIDENCE_GAP) {
       return {
         status: 'uncertain',
         predicted_class: 'Uncertain',

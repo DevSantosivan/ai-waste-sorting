@@ -44,7 +44,14 @@
   }
 
   @if (page() === 'scan') {
-    <main class="screen-page"><div class="screen-heading"><p class="eyebrow">Identify an item</p><h2>Waste scanner</h2><p>Take a photo, choose an image, or try a sample.</p></div><div class="scan-guide" aria-label="Tips for a better scan"><div class="scan-tip"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg><span><strong>Good light</strong><small>Bright, even lighting</small></span></div><div class="scan-tip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3m8 0h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3m-8 0H5a1 1 0 0 1-1-1v-3"/></svg><span><strong>One item</strong><small>Keep it in frame</small></span></div><div class="scan-tip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18m0-18C8 8 8 16 12 21m0-18c4 5 4 13 0 18M4 8h16M4 16h16"/></svg><span><strong>Clear view</strong><small>Show the whole item</small></span></div></div><p class="scan-support-note"><strong>Supported:</strong> Plastic, Paper, Metal, Glass, Organic, and Residual. E-waste and Hazardous are not in the model’s training data.</p><div class="scan-layout"><app-waste-scanner /><app-classification-result /></div></main>
+    <main class="screen-page scan-screen">
+      <div class="screen-heading scan-screen-heading">
+        <div><p class="eyebrow">Point, hold, identify</p><h2>Waste scan</h2><p>Keep one item centered while the camera checks it.</p></div>
+        <span class="scan-runtime-tag"><i></i> On-device scan</span>
+      </div>
+      <div class="scan-layout"><app-waste-scanner /><app-classification-result /></div>
+      <p class="scan-support-note"><strong>Model coverage:</strong> Plastic, paper, metal, glass, organic, and residual. Watches, phones, batteries, and hazardous waste are not supported yet, so the result may be uncertain or incorrect.</p>
+    </main>
   }
 
   @if (page() === 'history') {

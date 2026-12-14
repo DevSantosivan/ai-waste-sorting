@@ -10,7 +10,7 @@
   "val_accuracy": 0.8696,
   "test_accuracy": 0.8682,
   "trained_on": "realwaste_six_ui_categories",
-  "confidence_threshold": 60,
+  "confidence_threshold": 72,
   "unsupported_categories": [
     "ewaste",
     "hazardous"

@@ -1,5 +1,5 @@
 <section class="card scanner-card" aria-labelledby="scanner-title">
-  <h2 id="scanner-title" class="card-title">Waste Scanner</h2>
+  <h2 id="scanner-title" class="card-title">Scan an item</h2>
 
   <div class="tabs" role="tablist" aria-label="Image source">
     @for (tab of tabs; track tab.id) {
@@ -19,6 +19,11 @@
   <!-- Camera tab -->
   @if (activeTab() === 'camera') {
     <div class="tab-panel" role="tabpanel" aria-label="Camera">
+      <div class="scan-focus-switch" role="group" aria-label="Scan focus">
+        <button type="button" [class.active]="scanFocus() === 'all'" [attr.aria-pressed]="scanFocus() === 'all'" (click)="setScanFocus('all')">All supported waste</button>
+        <button type="button" [class.active]="scanFocus() === 'metal'" [attr.aria-pressed]="scanFocus() === 'metal'" (click)="setScanFocus('metal')">Metal focus</button>
+      </div>
+      <p class="scan-focus-note">{{ scanFocus() === 'metal' ? 'Only show a result when the model recognizes metal.' : 'Plastic, paper, metal, glass, organic, and residual.' }}</p>
       @if (cameraError()) {
         <p class="error-banner" role="alert">
           <span aria-hidden="true">!</span>
@@ -35,13 +40,15 @@
             playsinline
             class="camera-feed"
           ></video>
+          <span class="scan-target-frame" aria-hidden="true"></span>
           <span class="camera-mode-chip">{{ cameraModeLabel() }}</span>
           <span class="live-status" [class.live-detected]="liveStatus() === 'detected'" [class.live-error]="liveStatus() === 'error' || liveStatus() === 'uncertain'" role="status" aria-live="polite">
             <i></i>
             @if (liveStatus() === 'detected') { {{ state.result()?.predicted_class }} detected }
             @else if (liveStatus() === 'uncertain') { Move closer for a clearer match }
             @else if (liveStatus() === 'error') { On-device AI unavailable }
-            @else { Live scan · point at one item }
+            @else if (liveStatus() === 'checking') { Hold steady · checking frames }
+            @else { @if (scanFocus() === 'metal') { Center one metal item } @else { Hold steady on one item } }
           </span>
         </div>
         <div class="actions">

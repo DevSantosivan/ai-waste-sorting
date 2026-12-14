@@ -21,6 +21,9 @@ import { ClassificationResult } from '../../models/classification-result';
 
 type ScannerTab = 'camera' | 'upload' | 'sample';
 type LiveStatus = 'idle' | 'checking' | 'detected' | 'uncertain' | 'error';
+type ScanFocus = 'all' | 'metal';
+const LIVE_VOTE_WINDOW = 7;
+const LIVE_VOTES_REQUIRED = 5;
 
 @Component({
   selector: 'app-waste-scanner',
@@ -46,6 +49,7 @@ export class WasteScanner {
   readonly cameraError = signal<string | null>(null);
   readonly facingMode = signal<'environment' | 'user'>('environment');
   readonly liveStatus = signal<LiveStatus>('idle');
+  readonly scanFocus = signal<ScanFocus>('all');
   readonly dropZoneActive = signal(false);
 
   /** Preview URL of the currently selected image (data URL, blob URL or asset path). */
@@ -58,8 +62,7 @@ export class WasteScanner {
   private liveTimer: ReturnType<typeof setTimeout> | null = null;
   private liveScanInFlight = false;
   private cameraGeneration = 0;
-  private candidateCategory = '';
-  private candidateFrames = 0;
+  private recentPredictions: ClassificationResult[] = [];
   private publishedCategory = '';
   private lastPublishedAt = 0;
   private selectedFile: File | null = null;
@@ -124,6 +127,8 @@ export class WasteScanner {
 
     this.cameraStarting.set(true);
     this.liveStatus.set('checking');
+    this.state.setResult(null);
+    this.recentPredictions = [];
     try {
       this.mediaStream = await navigator.mediaDevices.getUserMedia({
         audio: false,
@@ -156,6 +161,16 @@ export class WasteScanner {
 
   protected cameraSwitchLabel(): string {
     return this.facingMode() === 'environment' ? 'Switch to front camera' : 'Switch to rear camera';
+  }
+
+  protected setScanFocus(focus: ScanFocus): void {
+    if (this.scanFocus() === focus) return;
+    this.scanFocus.set(focus);
+    this.state.setResult(null);
+    this.recentPredictions = [];
+    this.publishedCategory = '';
+    this.lastPublishedAt = 0;
+    if (this.cameraActive()) this.liveStatus.set('checking');
   }
 
   // ── Upload ──────────────────────────────────────────────────────────
@@ -260,7 +275,7 @@ export class WasteScanner {
         this.classificationService.classifyImage(this.selectedFile),
       );
       const result: ClassificationResult = {
-        ...raw,
+        ...this.applyScanFocus(raw),
         scanned_at: new Date().toISOString(),
       };
       this.state.setResult(result);
@@ -296,7 +311,7 @@ export class WasteScanner {
 
     this.liveScanInFlight = true;
     const generation = this.cameraGeneration;
-    this.liveStatus.set('checking');
+    if (!this.publishedCategory) this.liveStatus.set('checking');
     try {
       // Downscale each frame before ONNX inference to keep phone CPU usage low.
       const canvas = document.createElement('canvas');
@@ -304,32 +319,48 @@ export class WasteScanner {
       canvas.height = 224;
       const context = canvas.getContext('2d');
       if (!context) throw new Error('Camera frame is not available.');
-      context.drawImage(video, 0, 0, canvas.width, canvas.height);
+      // Match the square training images and focus on the center of the camera view.
+      const cropSize = Math.min(video.videoWidth, video.videoHeight);
+      const cropX = (video.videoWidth - cropSize) / 2;
+      const cropY = (video.videoHeight - cropSize) / 2;
+      context.drawImage(video, cropX, cropY, cropSize, cropSize, 0, 0, canvas.width, canvas.height);
       const blob = await new Promise<Blob | null>((resolve) =>
         canvas.toBlob(resolve, 'image/jpeg', 0.78),
       );
       if (!blob) throw new Error('Could not read a frame from the camera.');
 
       const frame = new File([blob], 'live-camera-frame.jpg', { type: 'image/jpeg' });
-      const result = await firstValueFrom(this.classificationService.classifyImage(frame));
+      const prediction = await firstValueFrom(this.classificationService.classifyImage(frame));
+      const result = this.applyScanFocus(prediction);
       if (!this.cameraActive() || generation !== this.cameraGeneration) return;
       this.cameraError.set(null);
 
-      const candidate = result.status === 'uncertain' ? 'uncertain' : result.category_id;
-      if (candidate === this.candidateCategory) this.candidateFrames++;
-      else {
-        this.candidateCategory = candidate;
-        this.candidateFrames = 1;
-      }
+      this.recentPredictions.push(result);
+      if (this.recentPredictions.length > LIVE_VOTE_WINDOW) this.recentPredictions.shift();
 
-      if (this.candidateFrames >= 2) {
-        this.liveStatus.set(result.status === 'uncertain' ? 'uncertain' : 'detected');
+      const voteCounts = new Map<string, number>();
+      for (const prediction of this.recentPredictions) {
+        const key = prediction.status === 'uncertain' ? 'uncertain' : prediction.category_id;
+        voteCounts.set(key, (voteCounts.get(key) ?? 0) + 1);
+      }
+      const [candidate, votes] = [...voteCounts.entries()].sort((a, b) => b[1] - a[1])[0] ?? ['', 0];
+
+      // Require a strong majority so a flickering single frame cannot replace the result.
+      if (this.recentPredictions.length >= LIVE_VOTES_REQUIRED && votes >= LIVE_VOTES_REQUIRED) {
+        const stableFrames = this.recentPredictions.filter((prediction) =>
+          (prediction.status === 'uncertain' ? 'uncertain' : prediction.category_id) === candidate,
+        );
+        const stableResult = stableFrames.at(-1) ?? result;
+        const isUncertain = candidate === 'uncertain';
+        this.liveStatus.set(isUncertain ? 'uncertain' : 'detected');
         const now = Date.now();
         if (candidate !== this.publishedCategory || now - this.lastPublishedAt >= 3500) {
-          this.state.setLiveResult({ ...result, scanned_at: new Date(now).toISOString() });
+          this.state.setLiveResult({ ...stableResult, scanned_at: new Date(now).toISOString() });
           this.publishedCategory = candidate;
           this.lastPublishedAt = now;
         }
+      } else {
+        this.liveStatus.set('checking');
       }
     } catch (error) {
       if (generation === this.cameraGeneration) {
@@ -359,6 +390,19 @@ export class WasteScanner {
     this.state.setError(null);
   }
 
+  private applyScanFocus(result: ClassificationResult): ClassificationResult {
+    if (this.scanFocus() !== 'metal' || result.status === 'uncertain' || result.category_id === 'metal') {
+      return result;
+    }
+    return {
+      ...result,
+      status: 'uncertain',
+      predicted_class: 'Not confirmed as metal',
+      category_id: 'uncertain',
+      disposal_recommendation: 'No clear metal match. Center the metal part and try again. Watches and electronics are not supported by this model yet.',
+    };
+  }
+
   private stopCamera(): void {
     this.cameraGeneration++;
     if (this.liveTimer) clearTimeout(this.liveTimer);
@@ -366,8 +410,7 @@ export class WasteScanner {
     this.cameraActive.set(false);
     this.state.setLiveCameraActive(false);
     this.liveStatus.set('idle');
-    this.candidateCategory = '';
-    this.candidateFrames = 0;
+    this.recentPredictions = [];
     this.publishedCategory = '';
     this.lastPublishedAt = 0;
     this.mediaStream?.getTracks().forEach((track) => track.stop());
