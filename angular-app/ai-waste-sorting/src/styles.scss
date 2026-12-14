@@ -180,6 +180,11 @@ app-root { display: block; min-height: 100vh; }
 .install-card-copy span,.install-card-copy small { color:#607266; font-size:.78rem; line-height:1.4; }
 .install-action { flex:0 0 auto; padding:9px 14px; border:0; border-radius:10px; background:#287a4b; color:white; font:inherit; font-size:.82rem; font-weight:700; cursor:pointer; }
 .install-dismiss { position:absolute; top:8px; right:9px; width:28px; height:28px; border:0; border-radius:50%; background:transparent; color:#637369; font-size:1.35rem; line-height:1; cursor:pointer; }
+.model-error-card { display:flex; align-items:center; justify-content:space-between; gap:16px; margin:-11px 0 22px; padding:14px 16px; border:1px solid #efc9c1; border-radius:14px; background:#fff6f3; color:#813d30; }
+.model-error-card > div { display:grid; gap:4px; min-width:0; }
+.model-error-card strong { font-size:.88rem; }
+.model-error-card span { font-size:.78rem; overflow-wrap:anywhere; }
+.model-error-card button { flex:0 0 auto; padding:8px 13px; border:0; border-radius:9px; background:#8b4436; color:white; font:inherit; font-size:.8rem; font-weight:700; cursor:pointer; }
 .welcome-panel { position:relative; overflow:hidden; min-height:270px; display:flex; align-items:center; padding:36px 42px; margin-bottom:22px; border:1px solid #d7e9d8; border-radius:24px; background:linear-gradient(115deg,#f1f9f1,#e3f3e8 55%,#c9e8d1); }
 .welcome-copy { position:relative; z-index:1; max-width:440px; }
 .eyebrow { margin:0 0 8px; text-transform:uppercase; letter-spacing:.12em; color:#39754b; font-size:.7rem; font-weight:800; }
@@ -365,6 +370,7 @@ app-root { display: block; min-height: 100vh; }
   .install-card-copy strong { font-size:.82rem; }
   .install-card-copy span,.install-card-copy small { font-size:.72rem; }
   .install-action { align-self:center; padding:9px 10px; font-size:.75rem; }
+  .model-error-card { align-items:flex-start; gap:10px; margin:-4px 0 16px; padding:12px; }
   .desktop-nav { display:none; }
   .welcome-panel { min-height:0; padding:25px 22px; border-radius:20px; margin-bottom:15px; }
   .welcome-copy { max-width:72%; }

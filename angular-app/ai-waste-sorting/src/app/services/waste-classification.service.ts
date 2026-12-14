@@ -35,13 +35,17 @@ export class WasteClassificationService {
   private sessionPromise: Promise<import('onnxruntime-web').InferenceSession> | null = null;
 
   /** Load and verify the on-device model; no backend health check is involved. */
-  checkHealth(): Observable<{ status: string; model_loaded: boolean }> {
+  checkHealth(): Observable<{ status: string; model_loaded: boolean; error?: string }> {
     return defer(async () => {
       try {
         await this.ensureSession();
         return { status: 'ok', model_loaded: true };
-      } catch {
-        return { status: 'error', model_loaded: false };
+      } catch (error) {
+        return {
+          status: 'error',
+          model_loaded: false,
+          error: error instanceof Error ? error.message : String(error),
+        };
       }
     });
   }
@@ -58,11 +62,12 @@ export class WasteClassificationService {
     if (this.session) return this.session;
     this.sessionPromise ??= (async () => {
       const ort = await import('onnxruntime-web');
-      ort.env.wasm.wasmPaths = '/ort/';
+      const appBase = document.baseURI;
+      ort.env.wasm.wasmPaths = new URL('ort/', appBase).href;
       // Single-threaded WASM works on iOS Safari and does not require COOP/COEP.
       ort.env.wasm.numThreads = 1;
       this.ort = ort;
-      this.session = await ort.InferenceSession.create(MODEL_URL, {
+      this.session = await ort.InferenceSession.create(new URL(MODEL_URL.slice(1), appBase).href, {
         executionProviders: ['wasm'],
         graphOptimizationLevel: 'all',
       });
@@ -168,8 +173,8 @@ export class WasteClassificationService {
   }
 
   private friendlyError(error: unknown): Error {
-    if (error instanceof Error && /fetch|wasm|onnx|model|network/i.test(error.message)) {
-      return new Error('The offline AI model could not load. Connect once to download the app and model, then try again.');
+    if (error instanceof Error && /fetch|wasm|onnx|model|network|load|http/i.test(error.message)) {
+      return new Error(`On-device AI failed to load: ${error.message}`);
     }
     return error instanceof Error ? error : new Error('Could not analyze this image. Try again.');
   }

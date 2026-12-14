@@ -10,7 +10,8 @@ export const appConfig: ApplicationConfig = {
     provideServiceWorker('ngsw-worker.js', {
       // Register only in production builds — avoids stale caches during dev.
       enabled: !isDevMode(),
-      registrationStrategy: 'registerWhenStable:30000',
+      // Start caching the model and WASM files as soon as the production app boots.
+      registrationStrategy: 'registerImmediately',
     }),
   ],
 };
