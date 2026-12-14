@@ -2,7 +2,9 @@ import { Injectable } from '@angular/core';
 import { Observable, catchError, defer, throwError } from 'rxjs';
 import { ClassificationResult, TopPrediction } from '../models/classification-result';
 
-type OrtModule = typeof import('onnxruntime-web');
+// Import the WASM-only build: it uses the lightweight .mjs/.wasm pair in /ort,
+// instead of requesting the optional WebGPU/JSEP runtime files.
+type OrtModule = typeof import('onnxruntime-web/wasm');
 
 const CLASS_ORDER = ['glass', 'metal', 'organic', 'paper', 'plastic', 'residual'] as const;
 const LABELS: Record<(typeof CLASS_ORDER)[number], string> = {
@@ -31,8 +33,8 @@ const UNCERTAINTY_THRESHOLD = 60;
 @Injectable({ providedIn: 'root' })
 export class WasteClassificationService {
   private ort: OrtModule | null = null;
-  private session: import('onnxruntime-web').InferenceSession | null = null;
-  private sessionPromise: Promise<import('onnxruntime-web').InferenceSession> | null = null;
+  private session: import('onnxruntime-web/wasm').InferenceSession | null = null;
+  private sessionPromise: Promise<import('onnxruntime-web/wasm').InferenceSession> | null = null;
 
   /** Load and verify the on-device model; no backend health check is involved. */
   checkHealth(): Observable<{ status: string; model_loaded: boolean; error?: string }> {
@@ -58,10 +60,10 @@ export class WasteClassificationService {
     );
   }
 
-  private async ensureSession(): Promise<import('onnxruntime-web').InferenceSession> {
+  private async ensureSession(): Promise<import('onnxruntime-web/wasm').InferenceSession> {
     if (this.session) return this.session;
     this.sessionPromise ??= (async () => {
-      const ort = await import('onnxruntime-web');
+      const ort = await import('onnxruntime-web/wasm');
       const appBase = document.baseURI;
       ort.env.wasm.wasmPaths = new URL('ort/', appBase).href;
       // Single-threaded WASM works on iOS Safari and does not require COOP/COEP.
