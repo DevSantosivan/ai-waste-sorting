@@ -1,5 +1,5 @@
 {
-  "file": "waste-classifier-v3.onnx",
+  "file": "waste-classifier-v4.onnx",
   "class_names": [
     "metal",
     "paper",
@@ -9,5 +9,8 @@
   "output": "logits [1,3] \u2014 apply softmax client-side",
   "source_checkpoint": "waste_classifier_categories_candidate.pth",
   "val_acc": 0.9526184538653366,
+  "class_logit_bias": {
+    "plastic": 0.7
+  },
   "uncertainty_threshold_pct": 80.0
 }

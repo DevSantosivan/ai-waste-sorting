@@ -21,8 +21,8 @@ const RECOMMENDATIONS: Record<string, string> = {
 };
 // Versioned path: changing the model requires a new URL so cached PWA/CDN
 // copies of the old model are never reused.
-const MODEL_URL = '/models/waste-classifier-v3.onnx';
-const MODEL_METADATA_URL = '/models/waste-classifier-v3.onnx.json';
+const MODEL_URL = '/models/waste-classifier-v4.onnx';
+const MODEL_METADATA_URL = '/models/waste-classifier-v4.onnx.json';
 const INPUT_SIZE = 224;
 const IMAGENET_MEAN = [0.485, 0.456, 0.406];
 const IMAGENET_STD = [0.229, 0.224, 0.225];
