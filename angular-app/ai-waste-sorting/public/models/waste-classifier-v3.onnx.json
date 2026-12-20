@@ -1,5 +1,5 @@
 {
-  "file": "waste_classifier.onnx",
+  "file": "waste-classifier-v3.onnx",
   "class_names": [
     "metal",
     "paper",

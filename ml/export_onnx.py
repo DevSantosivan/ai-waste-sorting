@@ -4,7 +4,7 @@ The exported model is bundled with the Angular PWA and runs client-side via
 onnxruntime-web, so the deployed app classifies photos fully offline.
 
 Outputs:
-  ml/models/waste_classifier.onnx and Angular public/models/waste-classifier.onnx
+  ml/models/waste-classifier-v3.onnx and Angular public/models/waste-classifier-v3.onnx
 
 Usage:
   ml/.venv-export/Scripts/python.exe ml/export_onnx.py
@@ -25,8 +25,10 @@ from torchvision import models, transforms
 
 ROOT = Path(__file__).resolve().parent
 CHECKPOINT_PATH = ROOT / "models" / "waste_classifier_categories_candidate.pth"
-OUTPUT_PATH = ROOT / "models" / "waste_classifier.onnx"
-APP_MODEL_PATH = ROOT.parent / "angular-app" / "ai-waste-sorting" / "public" / "models" / "waste-classifier.onnx"
+# Versioned filename busts the CDN / service-worker cache when the model changes.
+MODEL_NAME = "waste-classifier-v3.onnx"
+OUTPUT_PATH = ROOT / "models" / MODEL_NAME
+APP_MODEL_PATH = ROOT.parent / "angular-app" / "ai-waste-sorting" / "public" / "models" / MODEL_NAME
 SAMPLE_IMAGE = ROOT / "data" / "realwaste" / "Metal_15.jpg"
 IMG_SIZE = 224
 IMAGENET_MEAN = (0.485, 0.456, 0.406)
@@ -116,9 +118,9 @@ def main() -> None:
         "uncertainty_threshold_pct": 80.0,
     }
     metadata = json.dumps(info, indent=2)
-    metadata_path = ROOT / "models" / "waste_classifier.onnx.json"
+    metadata_path = ROOT / "models" / f"{OUTPUT_PATH.name}.json"
     metadata_path.write_text(metadata, encoding="utf-8")
-    (APP_MODEL_PATH.parent / "waste-classifier.onnx.json").write_text(metadata, encoding="utf-8")
+    (APP_MODEL_PATH.parent / f"{APP_MODEL_PATH.name}.json").write_text(metadata, encoding="utf-8")
     print(f"Model info saved: {metadata_path}")
 
 
