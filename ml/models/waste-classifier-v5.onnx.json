@@ -1,5 +1,5 @@
 {
-  "file": "waste-classifier-v4.onnx",
+  "file": "waste-classifier-v5.onnx",
   "class_names": [
     "metal",
     "paper",
@@ -10,7 +10,7 @@
   "source_checkpoint": "waste_classifier_categories_candidate.pth",
   "val_acc": 0.9526184538653366,
   "class_logit_bias": {
-    "plastic": 0.7
+    "paper": -0.1
   },
-  "uncertainty_threshold_pct": 80.0
+  "uncertainty_threshold_pct": 92.0
 }

@@ -21,15 +21,15 @@ const RECOMMENDATIONS: Record<string, string> = {
 };
 // Versioned path: changing the model requires a new URL so cached PWA/CDN
 // copies of the old model are never reused.
-const MODEL_URL = '/models/waste-classifier-v4.onnx';
-const MODEL_METADATA_URL = '/models/waste-classifier-v4.onnx.json';
+const MODEL_URL = '/models/waste-classifier-v5.onnx';
+const MODEL_METADATA_URL = '/models/waste-classifier-v5.onnx.json';
 const INPUT_SIZE = 224;
 const IMAGENET_MEAN = [0.485, 0.456, 0.406];
 const IMAGENET_STD = [0.229, 0.224, 0.225];
-// Strict thresholds: prefer "Uncertain" over a wrong label.
-// On the held-out split this accepts ~72% of images with ~99% accuracy.
-const UNCERTAINTY_THRESHOLD = 90;
-const MIN_CONFIDENCE_GAP = 20;
+// Strict thresholds chosen on validation: prefer "Uncertain" over a wrong label.
+// On the untouched test split this accepts ~70% of images with ~99.3% accuracy.
+const UNCERTAINTY_THRESHOLD = 92;
+const MIN_CONFIDENCE_GAP = 15;
 
 @Injectable({ providedIn: 'root' })
 export class WasteClassificationService {

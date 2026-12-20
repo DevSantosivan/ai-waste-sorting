@@ -27,7 +27,7 @@ const expected = new Float32Array(expectedBuf.buffer, expectedBuf.byteOffset, ex
 const meta = JSON.parse(readFileSync(resolve(testDir, 'meta.json'), 'utf-8'));
 
 const session = await ort.InferenceSession.create(
-  resolve(process.cwd(), 'public', 'models', 'waste-classifier-v4.onnx'),
+  resolve(process.cwd(), 'public', 'models', 'waste-classifier-v5.onnx'),
   { executionProviders: ['wasm'], graphOptimizationLevel: 'all' },
 );
 

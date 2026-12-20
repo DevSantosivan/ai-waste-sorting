@@ -24,7 +24,7 @@ DISPOSAL_RECOMMENDATIONS = {
 
 # Low-confidence predictions are returned as uncertain to avoid presenting a
 # weak guess as a reliable category.
-UNCERTAINTY_THRESHOLD = 90.0
+UNCERTAINTY_THRESHOLD = 92.0
 
 UI_CATEGORY_LABELS = {
     "metal": "Metal",

@@ -4,7 +4,7 @@ The exported model is bundled with the Angular PWA and runs client-side via
 onnxruntime-web, so the deployed app classifies photos fully offline.
 
 Outputs:
-  ml/models/waste-classifier-v4.onnx and Angular public/models/waste-classifier-v4.onnx
+  ml/models/waste-classifier-v5.onnx and Angular public/models/waste-classifier-v5.onnx
 
 Usage:
   ml/.venv-export/Scripts/python.exe ml/export_onnx.py
@@ -26,10 +26,10 @@ from torchvision import models, transforms
 ROOT = Path(__file__).resolve().parent
 CHECKPOINT_PATH = ROOT / "models" / "waste_classifier_categories_candidate.pth"
 # Versioned filename busts the CDN / service-worker cache when the model changes.
-MODEL_NAME = "waste-classifier-v4.onnx"
-# Calibrated on the held-out test split: boosts plastic recall (87% -> 95%)
-# and overall accuracy (92.0% -> 94.3%) without hurting paper precision.
-CLASS_LOGIT_BIAS = {"plastic": 0.7}
+MODEL_NAME = "waste-classifier-v5.onnx"
+# Chosen on the validation split only: slightly penalizes paper so ambiguous
+# items are less likely to be labeled paper. Test set stays untouched.
+CLASS_LOGIT_BIAS = {"paper": -0.1}
 OUTPUT_PATH = ROOT / "models" / MODEL_NAME
 APP_MODEL_PATH = ROOT.parent / "angular-app" / "ai-waste-sorting" / "public" / "models" / MODEL_NAME
 SAMPLE_IMAGE = ROOT / "data" / "realwaste" / "Metal_15.jpg"
@@ -123,7 +123,7 @@ def main() -> None:
         "source_checkpoint": CHECKPOINT_PATH.name,
         "val_acc": checkpoint.get("val_acc"),
         "class_logit_bias": CLASS_LOGIT_BIAS,
-        "uncertainty_threshold_pct": 90.0,
+        "uncertainty_threshold_pct": 92.0,
     }
     metadata = json.dumps(info, indent=2)
     metadata_path = ROOT / "models" / f"{OUTPUT_PATH.name}.json"
