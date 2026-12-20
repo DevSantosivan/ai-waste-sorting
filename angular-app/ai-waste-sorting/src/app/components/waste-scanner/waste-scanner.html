@@ -1,4 +1,4 @@
-<section class="card scanner-card" aria-labelledby="scanner-title">
+<section class="card scanner-card" [class.camera-live]="cameraActive()" aria-labelledby="scanner-title">
   <h2 id="scanner-title" class="card-title">Scan an item</h2>
 
   <div class="tabs" role="tablist" aria-label="Image source">
@@ -32,6 +32,10 @@
       }
 
       @if (cameraActive()) {
+        <div class="camera-live-toolbar">
+          <span><i></i> Live camera · auto-detect on</span>
+          <button type="button" class="camera-live-upload" (click)="selectTab('upload')">Upload photo</button>
+        </div>
         <div class="camera-frame">
           <video
             #videoEl
@@ -83,6 +87,9 @@
             }
           </button>
         </div>
+        <button type="button" class="camera-upload-link" (click)="selectTab('upload')">
+          Or upload a photo instead
+        </button>
       }
     </div>
   }

@@ -418,3 +418,26 @@ app-root { display: block; min-height: 100vh; }
 @media (min-width:601px) and (max-width:900px) { .scan-layout { grid-template-columns:1fr; } }
 
 @media (min-width:601px) and (max-width:900px) { .welcome-art { right:2%; opacity:.75; } }
+
+.camera-live-toolbar { display:flex; align-items:center; justify-content:space-between; gap:12px; color:#3d6547; font-size:.82rem; font-weight:700; }
+.camera-live-toolbar > span { display:inline-flex; align-items:center; gap:8px; }
+.camera-live-toolbar i { width:8px; height:8px; border-radius:50%; background:#29924d; box-shadow:0 0 0 4px #29924d1c; }
+.camera-live-upload { min-height:40px; padding:8px 13px; border:1px solid #cbdcca; border-radius:999px; background:#f3f8f1; color:#276a3d; font:inherit; font-size:.8rem; font-weight:750; cursor:pointer; }
+.camera-upload-link { align-self:center; padding:7px 10px; border:0; background:transparent; color:var(--color-primary-dark); font:inherit; font-size:.84rem; font-weight:700; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+
+@media (max-width:600px) {
+  .camera-live { position:fixed; inset:0; z-index:1000; box-sizing:border-box; width:100vw; height:100dvh; min-height:0; overflow:hidden; padding:calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 14px); border:0; border-radius:0; background:#08140d; color:#fff; gap:12px; }
+  .camera-live > .card-title { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+  .camera-live .tabs,.camera-live .scan-focus-switch,.camera-live .scan-focus-note { display:none; }
+  .camera-live .tab-panel { flex:1; min-height:0; gap:10px; }
+  .camera-live .camera-live-toolbar { flex:none; min-height:40px; color:#e5f2e7; }
+  .camera-live .camera-live-upload { border-color:#ffffff44; background:#ffffff15; color:#fff; }
+  .camera-live .camera-frame { flex:1; min-height:0; height:auto; aspect-ratio:auto; border-radius:20px; background:#000; }
+  .camera-live .scan-target-frame { width:min(72vw,38vh); border-radius:24px; }
+  .camera-live .camera-mode-chip { top:14px; right:14px; }
+  .camera-live .live-status { bottom:14px; left:14px; }
+  .camera-live .actions { flex:none; display:grid; grid-template-columns:1fr 1fr; gap:9px; }
+  .camera-live .actions button { min-height:50px; border-color:#ffffff35; background:#ffffff16; color:#fff; }
+  .camera-live .actions button:last-child { border-color:#76bc83; background:#247742; }
+  .camera-live .error-banner { flex:none; }
+}
