@@ -123,7 +123,7 @@ def main() -> None:
         "source_checkpoint": CHECKPOINT_PATH.name,
         "val_acc": checkpoint.get("val_acc"),
         "class_logit_bias": CLASS_LOGIT_BIAS,
-        "uncertainty_threshold_pct": 80.0,
+        "uncertainty_threshold_pct": 90.0,
     }
     metadata = json.dumps(info, indent=2)
     metadata_path = ROOT / "models" / f"{OUTPUT_PATH.name}.json"
