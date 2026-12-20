@@ -29,24 +29,6 @@ export const WASTE_CATEGORIES: readonly WasteCategory[] = [
     color: '#5A6D7C',
     guide: 'Rinse cans; separate recyclable metal containers.',
   },
-  {
-    id: 'glass',
-    name: 'Glass',
-    color: '#8CC63F',
-    guide: 'Handle carefully; rinse and follow local glass collection rules.',
-  },
-  {
-    id: 'organic',
-    name: 'Organic',
-    color: '#A5C639',
-    guide: 'Separate biodegradable food scraps for composting.',
-  },
-  {
-    id: 'residual',
-    name: 'Residual',
-    color: '#6A5D7B',
-    guide: 'Dispose of via general waste collection.',
-  },
 ] as const;
 
 const CATEGORY_BY_ID = new Map(WASTE_CATEGORIES.map((c) => [c.id, c]));
@@ -79,9 +61,6 @@ export const SAMPLE_IMAGES: readonly SampleTile[] = [
   { id: 'plastic', name: 'Plastic', url: 'samples/plastic.jpg' },
   { id: 'paper', name: 'Paper', url: 'samples/paper.jpg' },
   { id: 'metal', name: 'Metal', url: 'samples/metal.jpg' },
-  { id: 'glass', name: 'Glass', url: 'samples/glass.jpg' },
-  { id: 'organic', name: 'Organic', url: 'samples/organic.jpg' },
-  { id: 'residual', name: 'Residual', url: 'samples/residual.jpg' },
 ] as const;
 
 export function getCategoryById(id: string | null | undefined): WasteCategory {

@@ -1,13 +1,10 @@
 {
   "class_names": [
-    "glass",
     "metal",
-    "organic",
     "paper",
-    "plastic",
-    "residual"
+    "plastic"
   ],
-  "val_accuracy": 0.8934081346423562,
-  "test_accuracy": 0.8877980364656382,
+  "val_accuracy": 0.9526184538653366,
+  "test_accuracy": 0.9201995012468828,
   "trained_on": "realwaste_plus_category_collection"
 }

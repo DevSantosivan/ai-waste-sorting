@@ -27,7 +27,7 @@ ROOT = Path(__file__).resolve().parent
 CHECKPOINT_PATH = ROOT / "models" / "waste_classifier_categories_candidate.pth"
 OUTPUT_PATH = ROOT / "models" / "waste_classifier.onnx"
 APP_MODEL_PATH = ROOT.parent / "angular-app" / "ai-waste-sorting" / "public" / "models" / "waste-classifier.onnx"
-SAMPLE_IMAGE = ROOT / "data" / "realwaste" / "Glass_15.jpg"
+SAMPLE_IMAGE = ROOT / "data" / "realwaste" / "Metal_15.jpg"
 IMG_SIZE = 224
 IMAGENET_MEAN = (0.485, 0.456, 0.406)
 IMAGENET_STD = (0.229, 0.224, 0.225)
@@ -65,7 +65,10 @@ def main() -> None:
 
     # --- Verification: ONNX logits must match PyTorch on a real image ---
     if not SAMPLE_IMAGE.exists():
-        candidates = sorted((ROOT / "data" / "realwaste").glob("*.jpg"))
+        candidates = sorted(
+            path for path in (ROOT / "data" / "realwaste").glob("*.jpg")
+            if path.stem.rsplit("_", 1)[0] in class_names
+        ) or sorted((ROOT / "data" / "realwaste").glob("*.jpg"))
         if not candidates:
             print("WARNING: no dataset image found, skipping verification")
             return

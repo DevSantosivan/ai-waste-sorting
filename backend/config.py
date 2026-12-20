@@ -5,20 +5,14 @@ from pathlib import Path
 BACKEND_DIR = Path(__file__).resolve().parent
 PROJECT_ROOT = BACKEND_DIR.parent
 
-MODEL_PATH = PROJECT_ROOT / "ml" / "models" / "waste_classifier_best.pth"
+MODEL_PATH = PROJECT_ROOT / "ml" / "models" / "waste_classifier_categories_candidate.pth"
 CLASSES_JSON_PATH = PROJECT_ROOT / "ml" / "models" / "classes.json"
 
-# Raw RealWaste class -> (category_id, UI label)
+# Model class -> (category_id, UI label). Only these three classes are supported.
 RAW_TO_UI = {
-    "Plastic": ("plastic", "Plastic"),
-    "Paper": ("paper", "Paper"),
-    "Cardboard": ("paper", "Paper"),
-    "Metal": ("metal", "Metal"),
-    "Glass": ("glass", "Glass"),
-    "Food Organics": ("organic", "Organic"),
-    "Vegetation": ("organic", "Organic"),
-    "Miscellaneous Trash": ("residual", "Residual"),
-    "Textile Trash": ("residual", "Residual"),
+    "metal": ("metal", "Metal"),
+    "paper": ("paper", "Paper"),
+    "plastic": ("plastic", "Plastic"),
 }
 
 # UI category_id -> disposal recommendation
@@ -26,24 +20,16 @@ DISPOSAL_RECOMMENDATIONS = {
     "plastic": "Clean and place in the recyclable collection stream.",
     "paper": "Keep dry; flatten cardboard and separate from contaminated paper.",
     "metal": "Rinse cans; separate recyclable metal containers.",
-    "glass": "Handle carefully; rinse and follow local glass collection rules.",
-    "organic": "Separate biodegradable food scraps for composting.",
-    "residual": "Dispose of via general waste collection.",
-    "ewaste": "Take to authorized e-waste collection points.",
-    "hazardous": "Follow hazardous-waste disposal procedures; never mix with regular trash.",
 }
 
 # Low-confidence predictions are returned as uncertain to avoid presenting a
-# weak guess as a reliable category. Calibrated on the six-class validation split.
+# weak guess as a reliable category.
 UNCERTAINTY_THRESHOLD = 60.0
 
 UI_CATEGORY_LABELS = {
-    "plastic": "Plastic",
-    "paper": "Paper",
     "metal": "Metal",
-    "glass": "Glass",
-    "organic": "Organic",
-    "residual": "Residual",
+    "paper": "Paper",
+    "plastic": "Plastic",
 }
 
 # Image preprocessing

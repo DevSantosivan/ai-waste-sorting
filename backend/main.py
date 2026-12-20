@@ -100,7 +100,7 @@ async def classify(file: UploadFile = File(...)) -> dict[str, Any]:
     if not model_loaded or model is None:
         raise HTTPException(
             status_code=503,
-            detail="Model not trained yet. Run ml/train_realwaste.py first.",
+            detail="Model not trained yet. Run ml/train_realwaste_categories.py first.",
         )
 
     contents = await file.read()
@@ -114,9 +114,9 @@ async def classify(file: UploadFile = File(...)) -> dict[str, Any]:
         logits = model(tensor)[0]
     probs = torch.softmax(logits, dim=0)
 
-    # Aggregate legacy raw-class scores (e.g. Cardboard + Paper) into the
-    # six categories the app presents. New checkpoints already predict these
-    # categories directly, so the same mapping also works for both formats.
+    # Map the three model classes to the categories the app presents. Legacy
+    # raw-class names would be aggregated here too, but the current checkpoint
+    # already predicts only metal, paper and plastic.
     category_scores: dict[str, float] = {}
     category_raw_class: dict[str, str] = {}
     for index, probability in enumerate(probs.tolist()):
@@ -160,7 +160,7 @@ async def classify(file: UploadFile = File(...)) -> dict[str, Any]:
         "confidence": confidence,
         "top_predictions": top_predictions,
         "disposal_recommendation": DISPOSAL_RECOMMENDATIONS.get(
-            category_id, DISPOSAL_RECOMMENDATIONS["residual"]
+            category_id, "Follow local waste sorting guidelines."
         ),
     }
 

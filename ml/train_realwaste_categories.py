@@ -1,4 +1,8 @@
-"""Train and evaluate a six-category RealWaste classifier.
+"""Train and evaluate a three-category RealWaste classifier.
+
+Only metal, paper and plastic are included. Every other material is excluded
+from training, so the exported model can only ever return one of these three
+classes.
 
 Uses a stratified train/validation/test split. The test split is held out from
 model selection and is evaluated once after early stopping.
@@ -41,7 +45,8 @@ RAW_TO_CATEGORY = {
     "Textile Trash": "residual",
     "Plastic": "plastic",
 }
-CATEGORIES = ["glass", "metal", "organic", "paper", "plastic", "residual", "ewaste", "hazardous"]
+# The only classes the app is allowed to scan. Everything else is ignored.
+CATEGORIES = ["metal", "paper", "plastic"]
 
 
 class WasteDataset(Dataset):
@@ -193,12 +198,38 @@ def print_report(report):
         print(f"{name:<14} {values['precision']:>10.3f} {values['recall']:>10.3f} {values['f1-score']:>10.3f} {values['support']:>8}")
 
 
+def init_from_candidate(model: nn.Module, checkpoint_path: Path, class_names: list[str]) -> bool:
+    """Reuse a previously trained backbone when its classes overlap.
+
+    Rows for classes that are no longer included are dropped, and rows for the
+    kept classes reuse their old weights. This avoids downloading ImageNet
+    weights again and makes fine-tuning a reduced class list much faster.
+    """
+    if not checkpoint_path.exists():
+        return False
+    checkpoint = torch.load(checkpoint_path, map_location="cpu", weights_only=False)
+    state = checkpoint["model_state_dict"]
+    old_names = [str(name) for name in checkpoint.get("class_names", [])]
+    backbone_state = {key: value for key, value in state.items() if not key.startswith("classifier.1.")}
+    model.load_state_dict(backbone_state, strict=False)
+    if "classifier.1.weight" in state and "classifier.1.bias" in state:
+        with torch.no_grad():
+            for index, name in enumerate(class_names):
+                if name in old_names:
+                    source = old_names.index(name)
+                    model.classifier[1].weight[index] = state["classifier.1.weight"][source]
+                    model.classifier[1].bias[index] = state["classifier.1.bias"][source]
+    print(f"Initialized from {checkpoint_path.name} (previous classes: {old_names})")
+    return True
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--epochs", type=int, default=10)
     parser.add_argument("--batch-size", type=int, default=24)
     parser.add_argument("--patience", type=int, default=3)
     parser.add_argument("--resume-candidate", action="store_true", help="continue from the saved candidate when the category list matches")
+    parser.add_argument("--fresh", action="store_true", help="ignore any existing candidate and start from ImageNet weights")
     args = parser.parse_args()
 
     random.seed(SEED)
@@ -235,9 +266,13 @@ def main():
     val_loader = DataLoader(WasteDataset(val_paths, val_labels, eval_tf), batch_size=32, shuffle=False, num_workers=0)
     test_loader = DataLoader(WasteDataset(test_paths, test_labels, eval_tf), batch_size=32, shuffle=False, num_workers=0)
 
-    # A resumed candidate already contains its pretrained backbone; this keeps
-    # offline fine-tuning from trying to download ImageNet weights.
-    model = models.mobilenet_v2(weights=None if args.resume_candidate else MobileNet_V2_Weights.DEFAULT)
+    checkpoint_path = OUTPUT_DIR / "waste_classifier_categories_candidate.pth"
+    use_candidate_init = checkpoint_path.exists() and not (args.fresh or args.resume_candidate)
+    # Reusing a trained backbone (or an exact resume) avoids downloading
+    # ImageNet weights; only --fresh starts from scratch with those weights.
+    model = models.mobilenet_v2(
+        weights=None if (use_candidate_init or args.resume_candidate) else MobileNet_V2_Weights.DEFAULT
+    )
     model.classifier[1] = nn.Linear(1280, len(class_names))
     for parameter in model.features.parameters():
         parameter.requires_grad = False
@@ -245,7 +280,8 @@ def main():
         parameter.requires_grad = True
     model.to(device)
 
-    checkpoint_path = OUTPUT_DIR / "waste_classifier_categories_candidate.pth"
+    if use_candidate_init:
+        init_from_candidate(model, checkpoint_path, class_names)
     if args.resume_candidate:
         if not checkpoint_path.exists():
             raise RuntimeError(f"Candidate checkpoint not found: {checkpoint_path}")

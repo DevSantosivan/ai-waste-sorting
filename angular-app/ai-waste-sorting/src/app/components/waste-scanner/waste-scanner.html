@@ -23,7 +23,7 @@
         <button type="button" [class.active]="scanFocus() === 'all'" [attr.aria-pressed]="scanFocus() === 'all'" (click)="setScanFocus('all')">All supported waste</button>
         <button type="button" [class.active]="scanFocus() === 'metal'" [attr.aria-pressed]="scanFocus() === 'metal'" (click)="setScanFocus('metal')">Metal focus</button>
       </div>
-      <p class="scan-focus-note">{{ scanFocus() === 'metal' ? 'Only show a result when the model recognizes metal.' : 'Plastic, paper, metal, glass, organic, and residual.' }}</p>
+      <p class="scan-focus-note">{{ scanFocus() === 'metal' ? 'Only show a result when the model recognizes metal.' : 'Plastic, paper, and metal.' }}</p>
       @if (cameraError()) {
         <p class="error-banner" role="alert">
           <span aria-hidden="true">!</span>

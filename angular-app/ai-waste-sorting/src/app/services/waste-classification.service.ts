@@ -6,26 +6,17 @@ import { ClassificationResult, TopPrediction } from '../models/classification-re
 // instead of requesting the optional WebGPU/JSEP runtime files.
 type OrtModule = typeof import('onnxruntime-web/wasm');
 
-const DEFAULT_CLASS_ORDER = ['glass', 'metal', 'organic', 'paper', 'plastic', 'residual'] as const;
+// Must match the class order in the exported checkpoint/metadata.
+const DEFAULT_CLASS_ORDER = ['metal', 'paper', 'plastic'] as const;
 const LABELS: Record<string, string> = {
-  glass: 'Glass',
   metal: 'Metal',
-  organic: 'Organic',
   paper: 'Paper',
   plastic: 'Plastic',
-  residual: 'Residual',
-  ewaste: 'E-waste',
-  hazardous: 'Hazardous',
 };
 const RECOMMENDATIONS: Record<string, string> = {
   plastic: 'Clean and place in the recyclable collection stream.',
   paper: 'Keep dry; flatten cardboard and separate from contaminated paper.',
   metal: 'Rinse cans; separate recyclable metal containers.',
-  glass: 'Handle carefully; rinse and follow local glass collection rules.',
-  organic: 'Separate biodegradable food scraps for composting.',
-  residual: 'Dispose of via general waste collection.',
-  ewaste: 'Take electronics and batteries to an authorized e-waste collection point.',
-  hazardous: 'Keep separate and follow your local hazardous-waste collection guidance.',
   uncertain: 'Could not identify this item confidently. Try a clearer, well-lit photo.',
 };
 const MODEL_URL = '/models/waste-classifier.onnx';
@@ -107,7 +98,7 @@ export class WasteClassificationService {
 
   private async loadClassOrder(url: string): Promise<void> {
     try {
-      const response = await fetch(url, { cache: 'force-cache' });
+      const response = await fetch(url, { cache: 'no-cache' });
       if (!response.ok) return;
       const metadata = await response.json() as { class_names?: unknown };
       if (Array.isArray(metadata.class_names) && metadata.class_names.length > 1 &&
@@ -115,7 +106,7 @@ export class WasteClassificationService {
         this.classOrder = metadata.class_names;
       }
     } catch {
-      // Existing six-class deployments keep using their built-in class order.
+      // Keep the built-in three-class order when metadata is unavailable.
     }
   }
 

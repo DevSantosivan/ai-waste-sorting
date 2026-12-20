@@ -1,170 +1,74 @@
 {
   "model": "waste_classifier_categories_candidate.pth",
   "categories": [
-    "glass",
     "metal",
-    "organic",
     "paper",
-    "plastic",
-    "residual"
+    "plastic"
   ],
-  "dataset_images": 4752,
+  "dataset_images": 2672,
   "split_sizes": {
-    "train": 3326,
-    "validation": 713,
-    "test": 713
+    "train": 1870,
+    "validation": 401,
+    "test": 401
   },
-  "best_epoch": 8,
-  "best_validation_accuracy": 0.8934081346423562,
-  "held_out_test_accuracy": 0.8877980364656382,
+  "best_epoch": 0,
+  "best_validation_accuracy": 0.9526184538653366,
+  "held_out_test_accuracy": 0.9201995012468828,
   "per_category_test": {
-    "glass": {
-      "precision": 0.8983050847457628,
-      "recall": 0.8412698412698413,
-      "f1": 0.8688524590163935,
-      "support": 63
-    },
     "metal": {
-      "precision": 0.832,
-      "recall": 0.8739495798319328,
-      "f1": 0.8524590163934427,
+      "precision": 0.8712121212121212,
+      "recall": 0.9663865546218487,
+      "f1": 0.9163346613545816,
       "support": 119
     },
-    "organic": {
-      "precision": 0.968,
-      "recall": 0.952755905511811,
-      "f1": 0.9603174603174602,
-      "support": 127
-    },
     "paper": {
-      "precision": 0.927536231884058,
-      "recall": 0.8888888888888888,
-      "f1": 0.9078014184397163,
+      "precision": 0.9710144927536232,
+      "recall": 0.9305555555555556,
+      "f1": 0.9503546099290779,
       "support": 144
     },
     "plastic": {
-      "precision": 0.8321678321678322,
-      "recall": 0.8623188405797102,
-      "f1": 0.8469750889679715,
+      "precision": 0.916030534351145,
+      "recall": 0.8695652173913043,
+      "f1": 0.8921933085501859,
       "support": 138
-    },
-    "residual": {
-      "precision": 0.8780487804878049,
-      "recall": 0.8852459016393442,
-      "f1": 0.8816326530612244,
-      "support": 122
     }
   },
   "confusion_matrix": [
     [
-      53,
-      5,
+      115,
       0,
-      0,
-      5,
-      0
-    ],
-    [
-      2,
-      104,
-      0,
-      3,
-      8,
-      2
-    ],
-    [
-      0,
-      0,
-      121,
-      1,
-      1,
       4
     ],
     [
-      0,
-      2,
-      2,
-      128,
-      5,
+      3,
+      134,
       7
     ],
     [
+      14,
       4,
-      12,
-      0,
-      1,
-      119,
-      2
-    ],
-    [
-      0,
-      2,
-      2,
-      5,
-      5,
-      108
+      120
     ]
   ],
   "history": [
     {
       "epoch": 1,
-      "train_loss": 0.3279,
-      "train_accuracy": 0.9002,
-      "validation_accuracy": 0.871
+      "train_loss": 0.2306,
+      "train_accuracy": 0.915,
+      "validation_accuracy": 0.9377
     },
     {
       "epoch": 2,
-      "train_loss": 0.3013,
-      "train_accuracy": 0.9056,
-      "validation_accuracy": 0.8724
+      "train_loss": 0.1915,
+      "train_accuracy": 0.9241,
+      "validation_accuracy": 0.9377
     },
     {
       "epoch": 3,
-      "train_loss": 0.3195,
-      "train_accuracy": 0.893,
-      "validation_accuracy": 0.8766
-    },
-    {
-      "epoch": 4,
-      "train_loss": 0.3089,
-      "train_accuracy": 0.8969,
-      "validation_accuracy": 0.8724
-    },
-    {
-      "epoch": 5,
-      "train_loss": 0.3023,
-      "train_accuracy": 0.9044,
-      "validation_accuracy": 0.8724
-    },
-    {
-      "epoch": 6,
-      "train_loss": 0.2917,
-      "train_accuracy": 0.9059,
-      "validation_accuracy": 0.885
-    },
-    {
-      "epoch": 7,
-      "train_loss": 0.2692,
-      "train_accuracy": 0.9119,
-      "validation_accuracy": 0.885
-    },
-    {
-      "epoch": 8,
-      "train_loss": 0.2763,
-      "train_accuracy": 0.9104,
-      "validation_accuracy": 0.8934
-    },
-    {
-      "epoch": 9,
-      "train_loss": 0.2667,
-      "train_accuracy": 0.9179,
-      "validation_accuracy": 0.885
-    },
-    {
-      "epoch": 10,
-      "train_loss": 0.2599,
-      "train_accuracy": 0.9182,
-      "validation_accuracy": 0.8822
+      "train_loss": 0.1953,
+      "train_accuracy": 0.9257,
+      "validation_accuracy": 0.9377
     }
   ],
   "note": "A category appears in the model only when its collection folder contains labeled images."
