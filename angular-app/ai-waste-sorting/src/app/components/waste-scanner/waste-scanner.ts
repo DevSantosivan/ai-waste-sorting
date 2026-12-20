@@ -37,8 +37,8 @@ export class WasteScanner {
 
   readonly tabs: Array<{ id: ScannerTab; label: string }> = [
     { id: 'camera', label: 'Camera' },
-    { id: 'upload', label: 'Upload File' },
-    { id: 'sample', label: 'Sample Images' },
+    { id: 'upload', label: 'Photo' },
+    { id: 'sample', label: 'Samples' },
   ];
   readonly categories: readonly WasteCategory[] = WASTE_CATEGORIES;
   readonly samples: readonly SampleTile[] = SAMPLE_IMAGES;

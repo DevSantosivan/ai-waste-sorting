@@ -23,7 +23,7 @@
         <button type="button" [class.active]="scanFocus() === 'all'" [attr.aria-pressed]="scanFocus() === 'all'" (click)="setScanFocus('all')">All supported waste</button>
         <button type="button" [class.active]="scanFocus() === 'metal'" [attr.aria-pressed]="scanFocus() === 'metal'" (click)="setScanFocus('metal')">Metal focus</button>
       </div>
-      <p class="scan-focus-note">{{ scanFocus() === 'metal' ? 'Only show a result when the model recognizes metal.' : 'Plastic, paper, and metal.' }}</p>
+      <p class="scan-focus-note">{{ scanFocus() === 'metal' ? 'Only show a result when the model recognizes metal.' : 'Works with plastic, paper, and metal.' }}</p>
       @if (cameraError()) {
         <p class="error-banner" role="alert">
           <span aria-hidden="true">!</span>
@@ -48,7 +48,7 @@
           <span class="camera-mode-chip">{{ cameraModeLabel() }}</span>
           <span class="live-status" [class.live-detected]="liveStatus() === 'detected'" [class.live-error]="liveStatus() === 'error' || liveStatus() === 'uncertain'" role="status" aria-live="polite">
             <i></i>
-            @if (liveStatus() === 'detected') { {{ state.result()?.predicted_class }} detected }
+            @if (liveStatus() === 'detected') { {{ state.result()?.predicted_class }} detected · Stop to see sorting tip }
             @else if (liveStatus() === 'uncertain') { Move closer for a clearer match }
             @else if (liveStatus() === 'error') { On-device AI unavailable }
             @else if (liveStatus() === 'checking') { Hold steady · checking frames }
@@ -70,7 +70,7 @@
       } @else {
         <div class="camera-placeholder">
           <svg class="camera-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l1.5-2h7L17 7h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
-          <p>Point the camera at one item. The on-device AI will detect it automatically.</p>
+          <p>Point at one plastic, paper, or metal item. Hold steady and it will scan automatically.</p>
         </div>
         <div class="actions">
           <button
@@ -111,7 +111,7 @@
         aria-label="Upload an image: click or drag an image file here"
       >
         <svg class="dropzone-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 16v-6m-3 3 3-3 3 3"/></svg>
-        <p class="dropzone-title">Click or drag an image here</p>
+        <p class="dropzone-title"><span class="dropzone-desktop">Click or drag an image here</span><span class="dropzone-mobile">Tap to choose a photo</span></p>
         <p class="dropzone-hint">JPG, PNG or WebP</p>
       </div>
       <input

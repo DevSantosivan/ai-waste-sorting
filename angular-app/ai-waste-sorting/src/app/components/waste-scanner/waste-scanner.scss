@@ -159,6 +159,8 @@
   color: var(--color-text);
 }
 
+.dropzone-mobile { display: none; }
+
 .dropzone-hint {
   margin: 0;
   font-size: 0.8125rem;
@@ -335,5 +337,7 @@
   .actions:has(> button:only-child) { grid-template-columns:1fr; }
   .actions button { padding-inline:10px; font-size:.82rem; }
   .sample-grid { gap: 8px; }
+  .dropzone-desktop { display: none; }
+  .dropzone-mobile { display: inline; }
 
 }
