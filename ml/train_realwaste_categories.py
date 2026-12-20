@@ -248,14 +248,24 @@ def main():
     print("Active classes:", class_names)
 
     mean, std = [0.485, 0.456, 0.406], [0.229, 0.224, 0.225]
+    # Aggressive augmentation simulates the different angles, distances,
+    # lighting and partial occlusions of real phone photos.
     train_tf = transforms.Compose([
         transforms.Resize(256),
-        transforms.RandomResizedCrop(224, scale=(0.78, 1.0)),
+        transforms.RandomResizedCrop(224, scale=(0.62, 1.0)),
         transforms.RandomHorizontalFlip(),
-        transforms.RandomRotation(8),
-        transforms.ColorJitter(brightness=0.16, contrast=0.16, saturation=0.12),
+        transforms.RandomVerticalFlip(),
+        transforms.RandomAffine(
+            degrees=25,
+            translate=(0.12, 0.12),
+            scale=(0.85, 1.15),
+            shear=10,
+        ),
+        transforms.RandomPerspective(distortion_scale=0.2, p=0.4),
+        transforms.ColorJitter(brightness=0.3, contrast=0.3, saturation=0.25, hue=0.05),
         transforms.ToTensor(),
         transforms.Normalize(mean, std),
+        transforms.RandomErasing(p=0.15, scale=(0.02, 0.12)),
     ])
     eval_tf = transforms.Compose([
         transforms.Resize((224, 224)),

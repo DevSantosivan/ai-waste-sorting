@@ -26,7 +26,7 @@ from torchvision import models, transforms
 ROOT = Path(__file__).resolve().parent
 CHECKPOINT_PATH = ROOT / "models" / "waste_classifier_categories_candidate.pth"
 # Versioned filename busts the CDN / service-worker cache when the model changes.
-MODEL_NAME = "waste-classifier-v5.onnx"
+MODEL_NAME = "waste-classifier-v6.onnx"
 # Chosen on the validation split only: slightly penalizes paper so ambiguous
 # items are less likely to be labeled paper. Test set stays untouched.
 CLASS_LOGIT_BIAS = {"paper": -0.1}
@@ -124,6 +124,7 @@ def main() -> None:
         "val_acc": checkpoint.get("val_acc"),
         "class_logit_bias": CLASS_LOGIT_BIAS,
         "uncertainty_threshold_pct": 92.0,
+        "min_confidence_gap_pct": 15.0,
     }
     metadata = json.dumps(info, indent=2)
     metadata_path = ROOT / "models" / f"{OUTPUT_PATH.name}.json"
